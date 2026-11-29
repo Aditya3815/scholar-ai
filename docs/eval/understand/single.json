@@ -1262,7 +1262,10 @@
    "labeller_1": {
     "intent": "search",
     "search": true,
-    "language": "en"
+    "language": "en",
+    "also": [
+     "answer"
+    ]
    },
    "labeller_2": null
   },
@@ -1273,7 +1276,10 @@
    "labeller_1": {
     "intent": "search",
     "search": true,
-    "language": "hinglish"
+    "language": "hinglish",
+    "also": [
+     "answer"
+    ]
    },
    "labeller_2": null
   },
@@ -1284,7 +1290,10 @@
    "labeller_1": {
     "intent": "search",
     "search": true,
-    "language": "en"
+    "language": "en",
+    "also": [
+     "answer"
+    ]
    },
    "labeller_2": null
   },
@@ -1295,7 +1304,10 @@
    "labeller_1": {
     "intent": "search",
     "search": true,
-    "language": "hinglish"
+    "language": "hinglish",
+    "also": [
+     "answer"
+    ]
    },
    "labeller_2": null
   },
@@ -1394,7 +1406,10 @@
    "labeller_1": {
     "intent": "search",
     "search": true,
-    "language": "en"
+    "language": "en",
+    "also": [
+     "answer"
+    ]
    },
    "labeller_2": null
   },
@@ -1471,7 +1486,10 @@
    "labeller_1": {
     "intent": "search",
     "search": true,
-    "language": "en"
+    "language": "en",
+    "also": [
+     "answer"
+    ]
    },
    "labeller_2": null
   },
@@ -3295,7 +3313,10 @@
    "labeller_1": {
     "intent": "search",
     "search": true,
-    "language": "en"
+    "language": "en",
+    "also": [
+     "answer"
+    ]
    },
    "labeller_2": null
   },
@@ -3346,7 +3367,8 @@
    "labeller_1": {
     "intent": "chat",
     "also": [
-     "search"
+     "search",
+     "answer"
     ],
     "search": false,
     "language": "en"

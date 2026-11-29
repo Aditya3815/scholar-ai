@@ -21,7 +21,7 @@ import { parseUnderstanding, UNDERSTAND_SCHEMA, type ParseFailure, type Understa
 export const CONFIDENT = 0.75;
 export const UNSURE = 0.45;
 /** How long the Understand call may take before the rules decide instead (the latency budget is p50 under 1.2 s and p95 under 2.5 s; this is the give-up point, well past p95). */
-export const UNDERSTAND_TIMEOUT_MS = 8_000;
+export const UNDERSTAND_TIMEOUT_MS = 12_000;
 /** How much of a long message the model reads (as the router does). */
 export const UNDERSTAND_READ_CHARS = 1_500;
 export const UNDERSTAND_MAX_TOKENS = 2_500;

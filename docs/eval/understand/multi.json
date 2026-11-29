@@ -1497,7 +1497,10 @@
      "user": "how does CRISPR work?",
      "labeller_1": {
       "intent": "search",
-      "search": true
+      "search": true,
+      "also": [
+       "answer"
+      ]
      },
      "labeller_2": null,
      "ledger": {
