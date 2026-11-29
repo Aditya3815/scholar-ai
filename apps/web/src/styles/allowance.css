@@ -36,3 +36,15 @@
 @media (max-width: 640px) {
   .rf-menu-list { position: fixed; left: 0.75rem; right: 0.75rem; top: auto; min-width: 0; max-width: none; }
 }
+
+/* The small ring in the prompt box (AllowanceDot): numbers in a card on hover, focus or tap. */
+.allow-dot { position: relative; display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 999px; background: none; cursor: default; }
+.allow-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.allow-dot[data-level="mid"] .allow-fill { stroke: var(--warn); }
+.allow-dot[data-level="high"] .allow-fill { stroke: var(--danger); }
+.allow-tip { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 0.4rem); display: none; gap: 0.1rem; width: max-content; max-width: min(16rem, 80vw); padding: 0.5rem 0.7rem; border: 1px solid var(--border-strong); border-radius: 0.7rem; background: var(--surface); color: var(--text); box-shadow: var(--shadow-m, 0 6px 24px rgb(0 0 0 / 0.18)); font-size: var(--fs-sm); line-height: 1.35; text-align: left; }
+.allow-tip strong { font-weight: 600; }
+.allow-tip span { color: var(--muted); }
+.allow-dot:hover .allow-tip, .allow-dot:focus .allow-tip, .allow-dot:focus-visible .allow-tip { display: grid; }
+.hm-bar .allow-dot { margin-left: auto; }
+.hm-bar .allow-dot + .hm-send { margin-left: 0.15rem; }

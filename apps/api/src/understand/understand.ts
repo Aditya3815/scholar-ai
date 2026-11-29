@@ -120,6 +120,7 @@ export type Correction =
   | "no_search_to_refine"
   | "low_confidence_clarify"
   | "chat_greeting_kept"
+  | "explain_all_resolved"
   | "answer_needs_papers"
   | "answer_without_ask"
   | "language_switch";
@@ -155,6 +156,10 @@ const HINGLISH_ASK = /\bhinglish\b/i;
 const THAT_ONE = /\b(?:that|this|the same)\s+(?:paper|study|article|one|work)\b|\b(?:is|us|wo|woh|ye|yeh|isi|usi)\s+(?:paper|study|article|wale|wala|wali)\b|इस\s+(?:पेपर|अध्ययन|लेख)|उस\s+(?:पेपर|अध्ययन|लेख)/i;
 
 /** A message that only asks for the last answer in another language ("Hindi mein batao", "in Hinglish", "ab English me"). */
+/** "explain this more deeply", "explain in detail", "samjhao", "विस्तार से": a request for more explanation of what was just shown, with no new topic. */
+const EXPLAIN_MORE = /\b(?:explain|elaborate|expand|deeper|in detail|in depth|more (?:deeply|detail)|go deeper|samjha\w*|vistar|detail me)\b|समझा|विस्तार/i;
+/** A choice that is a way of answering, not a topic. */
+const NOT_A_TOPIC = /^(?:both|all|all of them|both of them|dono|dono hi|sabhi|sab|both\b.*|दोनों|सभी|search|search anyway|yes|no)\W*$/i;
 const LANGUAGE_ONLY = /^(?:(?:ab|now|please|pls|plz|ok|accha)\s+)?(?:(?:in|answer in|reply in|explain in|say it in)\s+)?(?:hindi|hinglish|english|angrezi)(?:\s+(?:mein|me|main|please|pls|batao|bataiye|samjhao|bolo|likho|karo))*\s*[?.!]*$|^(?:हिंदी|हिन्दी|अंग्रेज़ी|अंग्रेजी)\s+में(?:\s+(?:बताओ|बताइए|समझाओ))?\s*[?।]*$/i;
 
 const yearsIn = (s: string): number[] => (s.match(/\b(?:1[89]|20|21)\d{2}\b/g) ?? []).map(Number);
@@ -287,6 +292,16 @@ export function checkReading(u: Understanding, input: UnderstandInput, scrub: Sc
     const text = CLARIFY_TEXT[v.language];
     v = { ...v, intent: "clarify", search: null, tool: null, clarify: { question: text.meant(v.standalone.slice(0, 100) || message.slice(0, 100)), choices: [text.yes, text.search] } };
     corrections.push("low_confidence_clarify");
+  }
+  // "explain this more deeply" after an answer that covered two or three topics: asking which one costs the person a whole turn, and a general explanation of each costs little when the guess is wrong,
+  // so the explanation covers all of them (the page offers to narrow it afterwards). Paper titles as choices ("1. A title") are a different question and are still asked.
+  if (v.intent === "clarify" && v.clarify && EXPLAIN_MORE.test(message) && ledger.some((t) => t.reply)) {
+    const topics = v.clarify.choices.map((c) => c.trim()).filter((c) => c && !NOT_A_TOPIC.test(c));
+    if (topics.length >= 2 && topics.length <= 3 && !topics.some((c) => /^\d+\.\s/.test(c))) {
+      const standalone = `Explain ${topics.join(" and ")} in more depth`.slice(0, 300);
+      v = { ...v, intent: "answer", clarify: null, search: null, tool: null, refers_to: null, standalone, status: STATUS_TEXT[v.language].answer };
+      corrections.push("explain_all_resolved");
+    }
   }
   // a model's own clarify on something that is plainly conversation is not a question worth asking
   if (v.intent === "clarify" && isGreeting(message)) {
