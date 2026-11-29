@@ -5,7 +5,7 @@
 //   EVAL_MODE=record UNDERSTAND_MODELS=@cf/openai/gpt-oss-120b,@cf/openai/gpt-oss-20b npx vitest run -c vitest.eval.config.ts eval/understand.eval.ts
 //                                                                      record what is missing: live Workers AI through `wrangler`'s own login (no key is read from any file), then replay
 //                                                                      (eval/lib/model-layer.ts; the recording is data/understand-recorded.json.gz)
-// UNDERSTAND_MODELS names the models to run (any mode); without it every recorded model runs, and the shipped one.
+// UNDERSTAND_MODELS names the models to run (any mode); without it the models of the shipped chain run (the other recorded models are for comparison only and are re-recorded by naming them here).
 //
 // The gates apply to the model the step ships with (UNDERSTAND_CHAIN[0] in src/platform/llm/config.ts); every other recorded model is measured and printed for comparison only.
 import { readFileSync } from "node:fs";
@@ -43,7 +43,7 @@ const chats = readJson<{ items: ChatItem[] }>(SETS + "chat.json").items.slice(0,
 const layer = understandRecording();
 const RECORD = layer.mode === "record";
 const SHIPPED = UNDERSTAND_CHAIN[0]!.model;
-const MODELS = process.env.UNDERSTAND_MODELS ? process.env.UNDERSTAND_MODELS.split(",").map((m) => m.trim()).filter(Boolean) : [...new Set([...layer.models(), SHIPPED])];
+const MODELS = process.env.UNDERSTAND_MODELS ? process.env.UNDERSTAND_MODELS.split(",").map((m) => m.trim()).filter(Boolean) : [...new Set(UNDERSTAND_CHAIN.map((c) => c.model))];
 
 /** Recorded milliseconds of the Understand calls one evaluation made. */
 function msOf(model: string, keys: string[]): number {
