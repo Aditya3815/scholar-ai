@@ -218,3 +218,22 @@ describe("checkReading: an answer that asks for evidence is a search", () => {
     expect(checkReading(reading({ intent: "answer", search: null }), input("what is a confidence interval")).value.intent).toBe("answer");
   });
 });
+
+describe("understandTurn: 'explain this more deeply' after an answer with two topics", () => {
+  const TOPICS = ledgerOf([{ turn: 1, user: "transformer vs cnn", intent: "answer", standalone: "Transformer versus CNN", reply: "A transformer uses attention; a CNN uses convolutions.", papers: [] }]);
+  const asked = (choices: string[], message = "Explain me in more deeply about this") => reading({ intent: "clarify", search: null, status: "Which one?", standalone: message, clarify: { question: "Which topic would you like a deeper explanation of?", choices } });
+
+  it("explains all of them instead of asking which, and says so in the counters", async () => {
+    const d = await turn("Explain me in more deeply about this", fixed(asked(["Transformer", "CNN", "Both"])), TOPICS);
+    expect(d.understanding).toMatchObject({ intent: "answer", clarify: null, search: null, standalone: "Explain Transformer and CNN in more depth" });
+    expect(d.corrections).toContain("explain_all_resolved");
+  });
+  it("still asks when the choices are papers, when there is nothing to explain yet, or when the message is not a request to explain", async () => {
+    expect((await turn("Explain me in more deeply about this", fixed(asked(["1. A paper on LoRA", "2. Another paper"])), TOPICS)).understanding?.intent).toBe("clarify");
+    expect((await turn("Explain me in more deeply about this", fixed(asked(["Transformer", "CNN"])), [])).understanding?.intent).toBe("clarify");
+    expect((await turn("which is better for the job", fixed(asked(["Transformer", "CNN"], "which is better for the job")), TOPICS)).understanding?.intent).toBe("clarify");
+  });
+  it("asks when it is one topic", async () => {
+    expect((await turn("Explain this in detail", fixed(asked(["Transformer", "Both"])), TOPICS)).understanding?.intent).toBe("clarify");
+  });
+});

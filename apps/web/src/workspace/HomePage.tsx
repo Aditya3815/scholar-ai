@@ -3,6 +3,7 @@ import { ArrowUp, Bookmark, CalendarRange, Check, ChevronDown, EyeOff, FileStack
 import { Component, Suspense, lazy, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type Dispatch, type KeyboardEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { INDIA_SCOPE_HELP, INDIA_SCOPE_LABEL, MAX_CHAT_CHARS, MIN_IDEA_CHARS, canStartNewTopic, textAttrs, yearRangeWords, type RouteMode, type SearchScope } from "@scholar/shared";
 import { useAuth } from "../lib/auth";
+import { AllowanceDot } from "./AllowanceRing";
 import { useGrowingField } from "../lib/autogrow";
 import { reportError } from "../lib/monitoring";
 import { coverUrl, loadDocs, useDocs } from "../lib/documents";
@@ -603,6 +604,7 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
               <span>New topic</span>
             </button>
           )}
+          <AllowanceDot signedIn={!!user} />
           <m.button type="submit" className="hm-send" data-busy={busy} aria-label={busy ? "Stop answering" : tool === "paper" ? `Open ${PAPERS_NAME}` : `${current.name}: send`} disabled={!busy && tool !== "paper" && !ready} whileTap={{ scale: 0.92 }} transition={springPop}>
             {busy ? <Square size={15} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={18} aria-hidden="true" />}
           </m.button>

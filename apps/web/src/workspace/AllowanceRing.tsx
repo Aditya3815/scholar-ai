@@ -27,3 +27,30 @@ export function AllowanceRing({ signedIn }: { signedIn: boolean }) {
     </div>
   );
 }
+
+/**
+ * The same gauge, small, for the prompt box: a thin ring with no words. Hover or focus it (or tap it on a phone) and the numbers appear in a small card. It is a button so that the keyboard
+ * and the screen reader reach it; the card is also its accessible name.
+ */
+export function AllowanceDot({ signedIn }: { signedIn: boolean }) {
+  const a = useAllowance(signedIn);
+  if (!signedIn || !a) return null;
+  const R = 9;
+  const C = 2 * Math.PI * R;
+  const frac = a.limit > 0 ? Math.min(a.used / a.limit, 1) : 0;
+  const level = frac >= 0.9 ? "high" : frac >= 0.75 ? "mid" : "low";
+  const text = `AI allowance today: ${a.used.toLocaleString("en-IN")} of ${a.limit.toLocaleString("en-IN")} tokens used, ${a.left.toLocaleString("en-IN")} left. It comes back tomorrow.`;
+  return (
+    <button type="button" className="allow-dot" data-level={level} aria-label={text}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle className="allow-track" cx="12" cy="12" r={R} fill="none" strokeWidth="3" />
+        <circle className="allow-fill" cx="12" cy="12" r={R} fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} transform="rotate(-90 12 12)" />
+      </svg>
+      <span className="allow-tip" role="tooltip">
+        <strong>AI allowance today</strong>
+        <span>{a.used.toLocaleString("en-IN")} of {a.limit.toLocaleString("en-IN")} tokens used</span>
+        <span>{a.left.toLocaleString("en-IN")} left · comes back tomorrow</span>
+      </span>
+    </button>
+  );
+}
