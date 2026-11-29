@@ -98,7 +98,7 @@ try {
   {
     const { ctx, page } = await signedIn(1280);
     const r = await ask(page, "lora medical vqa", PLAIN, 3);
-    ok(await page.locator(".chat-steps").count() === 1 && await page.locator(".think").count() === 0, "while it works: the row of steps, and no Thinking block");
+    ok(await page.locator(".chat-steps").count() === 0 && await page.locator(".think").count() === 1, "while it works: the Thinking block from the first moment (a line that says it is reading), and no row of steps");
     await r.rest();
     ok(await page.locator(".think").count() === 0 && await page.locator(".chat-und").first().innerText().then((t) => /I understood this as/.test(t)), "done: no block, and the line 'I understood this as ...' as before");
     ok(/I searched for: LoRA medical visual question answering/.test(await page.locator(".chat-turn").innerText()), "...with 'I searched for' as before");
