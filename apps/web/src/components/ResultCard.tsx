@@ -1,10 +1,11 @@
 import { animate, m, useReducedMotion } from "motion/react";
 import { PROVIDER_LABELS, textAttrs, type Paper } from "@scholar/shared";
-import { BadgeCheck, Bookmark, BookmarkCheck, Eye, ExternalLink, FileText, GraduationCap, LockOpen, MessageSquareText, ShieldAlert, TriangleAlert } from "lucide-react";
+import { BadgeCheck, Bookmark, BookmarkCheck, Eye, ExternalLink, GitCompareArrows, FileText, GraduationCap, LockOpen, MessageSquareText, ShieldAlert, TriangleAlert } from "lucide-react";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { easeOut, springPop, stagger } from "../lib/motion";
 import { savedEntry, toggleSaved, useLibrary } from "../lib/library";
 import { canAsk, openOaAsk } from "../lib/oa-ask";
+import { MAX_COMPARE, canCompare, isPicked, togglePick, useCompare } from "../lib/compare";
 import { CiteMenu } from "./CiteMenu";
 
 // one formatter for every card: `toLocaleString` makes a new one on every call (about 0.3 ms each at a processor four times slower: a long conversation has four hundred cards)
@@ -202,6 +203,7 @@ export const ResultCard = memo(function ResultCard({ paper, index, onPreview, ex
             <span>Ask this paper</span>
           </button>
         )}
+        {canCompare(paper) && <CompareToggle paper={paper} />}
         <SaveButton paper={paper} />
         <CiteMenu paper={paper} />
         {doiHref && (
@@ -236,5 +238,17 @@ export function SkeletonCard() {
       <span className="sk sk-body" />
       <span className="sk sk-body sk-short" />
     </li>
+  );
+}
+
+/** Choose this paper for the side-by-side comparison (two to four). */
+function CompareToggle({ paper }: { paper: Paper }) {
+  const { picked } = useCompare();
+  const on = isPicked(paper, picked);
+  return (
+    <button type="button" className="btn btn-ghost btn-sm" aria-pressed={on} disabled={!on && picked.length >= MAX_COMPARE} onClick={() => togglePick(paper)} aria-label={`${on ? "Remove from comparison" : "Compare"}: ${paper.title}`}>
+      <GitCompareArrows size={15} aria-hidden="true" />
+      <span>{on ? "Chosen" : "Compare"}</span>
+    </button>
   );
 }
