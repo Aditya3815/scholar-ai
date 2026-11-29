@@ -51,6 +51,7 @@ export function ThinkBlock({ msg, working, actions }: { msg: AssistantMsg; worki
     if (words) announce(`${words}…`, 4000, STAGE_KEY);
   }, [working, msg.step]);
   if (lines.length === 0) return null;
+  const hold = working && open && msg.step === "read" && !lines.some((l) => l.kind === "writing");
   const head = working ? "Thinking" : thinkSummary({ tookMs: msg.tookMs, lines, papers: msg.papers.length });
   return (
     <section className="think" data-open={open} data-working={working} aria-label="What I did for this reply">
@@ -67,6 +68,8 @@ export function ThinkBlock({ msg, working, actions }: { msg: AssistantMsg; worki
             {l.actions && l.actions.length > 0 && !working && actions(l)}
           </li>
         ))}
+        {/* the line "Writing the answer…" comes with the first word; its room is kept while the abstracts are read, so that the papers under the card do not move down a line at the first word */}
+        {hold && <li className="think-hold" aria-hidden="true">&nbsp;</li>}
       </ol>
     </section>
   );
