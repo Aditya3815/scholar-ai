@@ -449,14 +449,14 @@ const FLAG_SENTENCES: readonly (FlagSentence & { flag: SwitchName })[] = [
   {
     flag: "CHAT_UNDERSTAND",
     sentence:
-      "When you write in Auto, your browser also sends a short record of the earlier turns of the same chat (your earlier messages, the first 300 characters of each reply and the titles of the papers it listed), so that a message like “the second paper” or “only after 2020” can be understood. It goes only to the AI model run by Cloudflare (Workers AI), it is not kept, nothing from another chat is ever in it, and of how a message was understood we keep only counts, never your words.",
+      "When you write in Auto, your browser also sends a short record of the earlier turns of the same chat (your earlier messages, the first 300 characters of each reply and the titles of the papers it listed), so that a message like “the second paper” or “only after 2020” can be understood. It goes only to the private AI service we run, it is not kept, nothing from another chat is ever in it, and of how a message was understood we keep only counts, never your words.",
     at: ["shadow", "on"],
   },
   // M5: a visitor's Auto message is read by the private model too, with a daily cap kept under a one-way code of the day and the address (migration 0027). Waits for the owner's read.
   {
     flag: "CHAT_UNDERSTAND_VISITORS",
     sentence:
-      "Even when you are not signed in, a message you write in Auto is sent to the AI model run by Cloudflare (Workers AI) so that it can be understood; it is not kept and not used for training. To limit how often this happens, we count these messages for the day under a one-way code made from your internet address and the date, which is deleted after two days.",
+      "Even when you are not signed in, a message you write in Auto is sent to the private AI service we run so that it can be understood; it is not kept and not used for training. To limit how often this happens, we count these messages for the day under a one-way code made from your internet address and the date, which is deleted after two days.",
     at: ["on"],
   },
   // CHAT_TOOLS (docs/design/chat-tools.md, the owner's request of 9 Nov 2026): tools run in the reply. Written on 9 Nov 2026 and NOT on the page yet: it waits for the owner's read, and the privacy version
@@ -473,7 +473,7 @@ const FLAG_SENTENCES: readonly (FlagSentence & { flag: SwitchName })[] = [
     flag: "MCP",
     at: ["beta", "on"],
     sentence:
-      "If you connect an AI app (such as Claude or ChatGPT) to your Sodhsetu account, what it sends to Sodhsetu's tools (a search, a list of references, DOIs, a question about a paper, a claim to check) is handled exactly as on this website: a search goes to the public indexes named above, references are checked at Crossref and OpenAlex and DOIs at Crossref, a question about a paper or a claim to check is sent with the paper's text to the AI model run by Cloudflare (Workers AI) and counts against your daily AI allowance, a verdict (never your text) is kept for up to a day, and we keep only counts: which tool was used, by which app, how long it took and whether it worked. An app you allow to use your library can see the papers you saved and save a paper you agreed to save. What the app does with the answers is up to that app and its own privacy terms. You can disconnect an app at any time in Settings, under Connected apps.",
+      "If you connect an AI app (such as Claude or ChatGPT) to your Sodhsetu account, what it sends to Sodhsetu's tools (a search, a list of references, DOIs, a question about a paper, a claim to check) is handled exactly as on this website: a search goes to the public indexes named above, references are checked at Crossref and OpenAlex and DOIs at Crossref, a question about a paper or a claim to check is sent with the paper's text to the private AI service we run and counts against your daily AI allowance, a verdict (never your text) is kept for up to a day, and we keep only counts: which tool was used, by which app, how long it took and whether it worked. An app you allow to use your library can see the papers you saved and save a paper you agreed to save. What the app does with the answers is up to that app and its own privacy terms. You can disconnect an app at any time in Settings, under Connected apps.",
   },
   // The new Paper Reader's Notebook (docs/design/paper-reader.md 19.7): the pages of notes a person writes in the reader are kept with the paper. The plan puts the words on the page BEFORE READER
   // leaves off (the owner reads them first), so the row is pinned at every position: the page must say it whether READER is off, dark or on. That is the safe way round (the page may say more is
@@ -489,7 +489,7 @@ const FLAG_SENTENCES: readonly (FlagSentence & { flag: SwitchName })[] = [
     flag: "SHARE",
     at: ["off", "dark", "on"],
     sentence:
-      "You can share one of your papers, with its highlights and notes, with people you name by e-mail, or with anyone who has its link. We keep the e-mail addresses you add, so that the right person can open it, until you remove them or stop sharing. People you share with see the paper and its notes, not your other papers or your questions to the AI. Comments are kept with the paper and deleted with it. A link can be reset or switched off at any time, and stops working at once. When you add someone, an invitation is sent to that address through Cloudflare's e-mail service. It shows your name, the paper's title, a small picture of its first page and any message you add; the address, the picture and the message are used only to send that invitation and are not kept.",
+      "You can share one of your papers, with its highlights and notes, with people you name by e-mail, or with anyone who has its link. We keep the e-mail addresses you add, so that the right person can open it, until you remove them or stop sharing. People you share with see the paper and its notes, not your other papers or your questions to the AI. Comments are kept with the paper and deleted with it. A link can be reset or switched off at any time, and stops working at once. When you add someone, an invitation is sent to that address through our e-mail service. It shows your name, the paper's title, a small picture of its first page and any message you add; the address, the picture and the message are used only to send that invitation and are not kept.",
   },
   // Live presence in a shared paper (docs/design/paper-live.md 3, the owner approved the words on 20 Nov 2026): on the page before LIVE leaves off, as READER's and SHARE's: pinned at every
   // position. Drop "off" once LIVE is on in production.
