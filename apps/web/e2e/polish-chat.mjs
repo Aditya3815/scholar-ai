@@ -448,6 +448,36 @@ try {
       await ctx.close();
     }
   });
+  /* ================================================================ 10. the year of the next search, chosen in the box */
+  await section("10", async () => {
+    console.log("10. the year menu of the box");
+    const { ctx, page } = await signedIn(1280);
+    const year = new Date().getFullYear() - 5;
+    const menuBtn = page.locator(".hm-box .hm-year");
+    ok((await menuBtn.count()) === 0, "an empty box has no year control (the filter belongs to words)");
+    await page.locator(".hm-input").fill("glaucoma screening");
+    await menuBtn.waitFor({ timeout: 5000 });
+    ok(/Any year/.test(await menuBtn.innerText()), "with words in the box the control says Any year");
+    await menuBtn.click();
+    await page.getByRole("menuitemradio", { name: /Last 5 years/ }).click();
+    const chip = page.locator('.hm-bar-top .chat-chip[data-kind="since"]');
+    await chip.waitFor({ timeout: 5000 });
+    ok(new RegExp(`Papers from ${year}`).test(await chip.innerText()) && new RegExp(`From ${year}`).test(await menuBtn.innerText()), `Last 5 years sets the filter chip and the control (${year})`);
+    const sent = [];
+    page.on("request", (r) => { if (/\/api\/v1\/chat$/.test(r.url()) && r.method() === "POST") sent.push(r.postData() ?? ""); });
+    await page.locator(".hm-send").click();
+    await page.waitForSelector(".chat-turn", { timeout: 30000 });
+    ok(sent.length >= 1 && new RegExp(`"since(Year)?":\\s*${year}`).test(sent[0]), `the year goes with the message (${sent[0]?.slice(0, 160) ?? "nothing sent"})`);
+    await ctx.close();
+    for (const vp of [360, 390]) {
+      const ph = await signedIn(vp);
+      await ph.page.locator(".hm-input").fill("glaucoma screening");
+      await ph.page.locator(".hm-box .hm-year").waitFor({ timeout: 5000 });
+      const g = await ph.page.evaluate(() => { const b = document.querySelector(".hm-box").getBoundingClientRect(); const kids = [...document.querySelectorAll(".hm-bar:not(.hm-bar-top) > *")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.getBoundingClientRect()); return { right: Math.max(...kids.map((r) => r.right)), box: b.right, send: document.querySelector(".hm-send").getBoundingClientRect().right, wrap: new Set(kids.map((r) => Math.round(r.top))).size }; });
+      ok(g.right <= g.box + 1 && g.send <= g.box + 1, `${vp}: the bar of the box with the year control stays inside the box (${Math.round(g.right)} of ${Math.round(g.box)}, ${g.wrap} row(s))`);
+      await ph.ctx.close();
+    }
+  });
 } catch (e) {
   countFailure();
   console.log(` FAIL unexpected: ${e.stack?.split("\n").slice(0, 4).join(" | ")}`);
