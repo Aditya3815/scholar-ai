@@ -1,0 +1,35 @@
+name: Eval (re-record fixtures)
+
+# The per-push CI gate replays recordings of the provider APIs (apps/api/eval/fixtures*.json.gz). When the search changes which papers it returns (a new ranking, another
+# provider), the replay asks for requests that were never recorded and `npm run eval` fails with "re-record with npm run eval:record". Run this by hand (Actions > Eval
+# (re-record fixtures) > Run workflow): it records against the real APIs with the repository secrets, then pushes the new recordings to the branch `eval-rerecord`
+# (open a pull request from it). It costs about the same as one weekly live run (eval-live.yml).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run eval:record -w apps/api
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          S2_API_KEY: ${{ secrets.S2_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          CORE_API_KEY: ${{ secrets.CORE_API_KEY }}
+          CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+      # Only the recordings are committed; anything else the run touched is left out.
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b eval-rerecord
+          git add apps/api/eval/*.json.gz
+          git diff --cached --quiet && { echo "no recording changed"; exit 0; }
+          git commit -m "Eval: re-record fixtures"
+          git push --force origin eval-rerecord
