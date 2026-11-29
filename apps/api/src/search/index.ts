@@ -107,6 +107,7 @@ export async function runSearch(
   limit: number,
   hooks: SearchHooks = {},
   scope: SearchScope = "all",
+  measure = false,
 ): Promise<SearchResponse> {
   const PROVIDERS = SCOPES[scope];
   const ordered = (lists: Record<string, ProviderPaper[]>) => inProviderOrder(PROVIDERS, lists);
@@ -154,6 +155,14 @@ export async function runSearch(
   const doiCheck = await applyDoiIntegrity(env, fused);
   const retractionCheck = await applyRetractions(env, fused); // after the DOI check, so removed DOIs are not looked up
   // best match first, last: the checks above are asked for the same papers in the same order whatever the rerank does (their recorded answers in apps/api/eval are found by that order)
-  const results = await semanticRerank(rerank(fused, q), q, env.embed);
+  const byWords = rerank(fused, q);
+  if (measure) {
+    // the measurement of the meaning-based rerank (docs/eval/golden/README.md): the list is the words' own, and the order the meaning would give comes beside it, from the same papers
+    const e0 = Date.now();
+    const byMeaning = await semanticRerank(byWords, q, env.embed);
+    const note = { words: byWords.map((p) => p.id), meaning: byMeaning.map((p) => p.id), embedMs: Date.now() - e0 };
+    return { query: q, results: byWords, providers, doiCheck, retractionCheck, tookMs: Date.now() - started, measure: note, ...(alsoSearched.length ? { alsoSearched } : {}), ...(scope !== "all" ? { scope } : {}) };
+  }
+  const results = await semanticRerank(byWords, q, env.embed);
   return { query: q, results, providers, doiCheck, retractionCheck, tookMs: Date.now() - started, ...(alsoSearched.length ? { alsoSearched } : {}), ...(scope !== "all" ? { scope } : {}) };
 }

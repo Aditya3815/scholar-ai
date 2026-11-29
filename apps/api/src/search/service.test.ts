@@ -18,3 +18,12 @@ describe("searchService.read", () => {
     expect(readSearch(q({ q: "crispr", scope: "mars" })).ok).toBe(false);
   });
 });
+
+describe("rerank=compare", () => {
+  it("is read from the query string and is off otherwise", () => {
+    const on = readSearch(q({ q: "glaucoma screening", rerank: "compare" }));
+    const off = readSearch(q({ q: "glaucoma screening" }));
+    expect(on.ok && on.input.measure).toBe(true);
+    expect(off.ok && off.input.measure).toBeUndefined();
+  });
+});
