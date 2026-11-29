@@ -545,3 +545,34 @@ describe("a line break inside an author's name", () => {
     expect(r.status).toBe("verified");
   });
 });
+
+describe("a book, found in Open Library", () => {
+  const BOOK = "Hastie, T., Tibshirani, R., & Friedman, J. (2017). The Elements of Statistical Learning: Data Mining, Inference, and Prediction. Springer, New York.";
+  const ol = (docs: unknown[]) => (url: string) => (url.startsWith("https://openlibrary.org/search.json") ? json({ docs }) : undefined);
+  const doc = { title: "The Elements of Statistical Learning", author_name: ["Trevor Hastie", "Robert Tibshirani", "Jerome Friedman"], first_publish_year: 2001, publisher: ["Springer"] };
+
+  it("is verified when the title and the first author are the book's, and a different year is a note about the edition", async () => {
+    const calls = stub(ol([doc]));
+    const r = await verifyReference(BOOK, env);
+    expect(r.status).toBe("verified");
+    expect(r.reason).toMatch(/Open Library/);
+    expect(r.reason).toMatch(/edition/);
+    expect(calls.some((u) => u.startsWith("https://openlibrary.org/"))).toBe(true);
+  });
+  it("is not verified by another book that only shares words with it", async () => {
+    stub(ol([{ title: "Statistical Learning with Sparsity", author_name: ["Trevor Hastie"], first_publish_year: 2015 }]));
+    const r = await verifyReference(BOOK, env);
+    expect(r.status).not.toBe("verified");
+  });
+  it("keeps the old answer when the catalogue cannot be reached", async () => {
+    stub((url) => (url.startsWith("https://openlibrary.org/") ? new Response("down", { status: 503 }) : undefined));
+    const r = await verifyReference(BOOK, env);
+    expect(r.status).not.toBe("verified");
+    expect(r.status).not.toBe("unparsed");
+  });
+  it("is not asked for a reference that is a journal paper", async () => {
+    const calls = stub((url) => (url.startsWith("https://api.crossref.org/works?") ? json({ message: { items: [cr()] } }) : undefined));
+    await verifyReference(GOOD, env);
+    expect(calls.some((u) => u.includes("openlibrary.org"))).toBe(false);
+  });
+});
