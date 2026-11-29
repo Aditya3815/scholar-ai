@@ -141,7 +141,7 @@ try {
   await ctx.setOffline(true);
   offline = true;
   await page.goto(`${BASE}/papers/${other}`, { waitUntil: "domcontentloaded" });
-  await page.getByText(/We could not load this paper/).waitFor({ timeout: 20000 });
+  await page.locator(".load-failed").getByText(/You're offline/).first().waitFor({ timeout: 20000 });
   ok(true, "opening it says so, plainly, and does not hang");
   await ctx.setOffline(false);
   offline = false;

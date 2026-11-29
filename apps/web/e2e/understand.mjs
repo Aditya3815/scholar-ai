@@ -190,7 +190,7 @@ try {
             ok(/Papers from 2020 or later/.test(t), "sirf 2020 ke baad: the year chip");
             ok(Array.isArray(sent?.ledger) && sent.ledger.length >= 1, `...and the ledger was sent with it (${sent?.ledger?.length ?? 0} turns)`);
           }
-          if (name === "ask") ok(cards === 1 && /Answered from the abstracts/.test(t), `${text}: one paper, from earlier in the chat, no new search (${cards})`);
+          if (name === "ask") ok(cards === 1 && /Answered from the abstracts|From the paper:/.test(t), `${text}: one paper, from earlier in the chat (its abstract, or its full text when an open copy exists), no new search (${cards})`);
           if (name === "simple" || name === "hindi") ok(/Answered from the abstracts/.test(t), `${text}: the same papers, no new search`);
           if (name === "newtopic") ok(cards > 0 && !/Answered from the abstracts/.test(t), `${text}: a new search`);
           if (name === "clarify") ok((await turn.locator(".chat-clarify").count()) === 1 && cards === 0, `${text}: a question back, nothing searched`);
