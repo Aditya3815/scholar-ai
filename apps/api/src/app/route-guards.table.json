@@ -769,6 +769,16 @@
   "chunked": "400 invalid_papers: Pick 2 to 4 papers to compare [no-store]",
   "bucket": "ASK_LIMITER"
  },
+ "POST /api/v1/papers/gaps": {
+  "cross": "403 forbidden: Cross-origin request blocked [no-store]",
+  "crossDev": "403 forbidden: Cross-origin request blocked [no-store]",
+  "anon": "401 unauthorized: Sign in to look for gaps [no-store]",
+  "noAck": "400 invalid_papers: Pick 2 to 10 papers to look for gaps [no-store]",
+  "notOwned": "400 invalid_papers: Pick 2 to 10 papers to look for gaps [no-store]",
+  "big": "400 invalid_papers: Pick 2 to 10 papers to look for gaps [no-store]",
+  "chunked": "400 invalid_papers: Pick 2 to 10 papers to look for gaps [no-store]",
+  "bucket": "ASK_LIMITER"
+ },
  "POST /api/v1/references/verify": {
   "cross": "403 forbidden: Cross-origin request blocked",
   "crossDev": "403 forbidden: Cross-origin request blocked",

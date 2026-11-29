@@ -222,3 +222,12 @@
 .cmp-table td p { margin: 0 0 0.4rem; }
 .cmp-table td p:last-child { margin-bottom: 0; }
 .cmp-none { color: var(--muted); font-style: italic; }
+.gap-view { display: grid; gap: 1.4rem; }
+.gap-view h3 { margin: 0 0 0.6rem; font-size: var(--fs-md); }
+.gap-view h4 { margin: 0 0 0.3rem; font-size: var(--fs-sm); }
+.gap-list { display: grid; gap: 1rem; margin: 0; padding-left: 1.2rem; }
+.gap-list ul { margin: 0 0 0.4rem; padding-left: 1.1rem; }
+.gap-text { margin: 0 0 0.4rem; font-weight: 600; }
+.gap-label { margin: 0.3rem 0 0.15rem; color: var(--muted); font-size: var(--fs-sm); }
+.gap-paper { padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-s); }
+.gap-paper p { margin: 0 0 0.3rem; }

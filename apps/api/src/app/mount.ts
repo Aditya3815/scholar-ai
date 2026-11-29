@@ -8,7 +8,7 @@ import { shareRoutes } from "../docs/share-routes";
 import { ideaRoutes } from "../idea/routes";
 import { chatRoutes } from "../chat/routes";
 import { oaRoutes } from "../oa/routes";
-import { compareRoutes } from "../compare/routes";
+import { compareRoutes, gapRoutes } from "../compare/routes";
 import { litscanRoutes } from "../litscan/routes";
 import { feedbackRoutes } from "../feedback/routes";
 import { adminRoutes } from "../admin/routes";
@@ -49,6 +49,7 @@ export const MOUNTS: readonly Mount[] = [
   { at: "/api/v1/chat", routes: chatRoutes, noStore: true },
   { at: "/api/v1/papers/oa", routes: oaRoutes, noStore: true },
   { at: "/api/v1/papers/compare", routes: compareRoutes, noStore: true },
+  { at: "/api/v1/papers/gaps", routes: gapRoutes, noStore: true },
   { at: "/api/v1/litscan", routes: litscanRoutes, noStore: true },
   { at: "/api/v1/feedback", routes: feedbackRoutes, noStore: true },
   { at: "/api/v1/admin", routes: adminRoutes, noStore: true },
