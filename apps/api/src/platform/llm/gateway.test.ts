@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AllProvidersFailedError, createGateway, extractJson, type GatewayConfig } from "./gateway";
+import { AllProvidersFailedError, createGateway, extractJson, forgetRetired, retiredModels, type GatewayConfig } from "./gateway";
 import { DEFAULT_CONFIG } from "./config";
 import { NoRouteError, PolicyError, QuotaError, assertAllowed, selectChain } from "./policy";
 import { geminiProvider } from "./providers/gemini";
@@ -175,5 +175,41 @@ describe("quota and cache", () => {
     const { ledger } = fakeLedger();
     const gw = createGateway({ providers: { a: p }, ledger, config: config(sameRoute([{ provider: "a", model: "m" }])) });
     await expect(gw.complete(req({ user: "x".repeat(20_000) }))).rejects.toThrow(/too long/);
+  });
+});
+
+describe("a model that its provider has retired is not asked again for a while", () => {
+  it("asks the next model at once, and says once which model is retired", async () => {
+    forgetRetired();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const dead = fakeProvider("workersai", true, async () => {
+      throw new Error("5028: @cf/old/model was deprecated on 2026-11-20");
+    });
+    const { ledger } = fakeLedger();
+    const gw = createGateway({ providers: { workersai: dead }, ledger, config: config(sameRoute([{ provider: "workersai", model: "old" }, { provider: "workersai", model: "new" }])) });
+    // the same provider object serves both models: the first model fails, the second answers
+    (dead.complete as unknown as { mockImplementation: (f: (model: string) => Promise<ProviderResponse>) => void }).mockImplementation(async (model: string) => {
+      if (model === "old") throw new Error("5028: old was deprecated on 2026-11-20");
+      return ok("fine");
+    });
+    expect((await gw.complete(req())).model).toBe("new");
+    expect(retiredModels()).toEqual(["workersai/old"]);
+    dead.complete.mockClear();
+    expect((await gw.complete(req({ user: "again" }))).model).toBe("new");
+    expect(dead.complete).toHaveBeenCalledTimes(1); // the retired model was not asked
+    expect(err.mock.calls.filter((c) => String(c[0]).includes("llm_model_retired"))).toHaveLength(1);
+    err.mockRestore();
+    forgetRetired();
+  });
+  it("still asks it when it is the only model there is", async () => {
+    forgetRetired();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const p = fakeProvider("workersai", true, async () => { throw new Error("5028 deprecated"); });
+    const { ledger } = fakeLedger();
+    const gw = createGateway({ providers: { workersai: p }, ledger, config: config(sameRoute([{ provider: "workersai", model: "only" }])) });
+    await expect(gw.complete(req())).rejects.toBeInstanceOf(AllProvidersFailedError);
+    await expect(gw.complete(req({ user: "again" }))).rejects.toBeInstanceOf(AllProvidersFailedError);
+    expect(p.complete).toHaveBeenCalledTimes(2);
+    forgetRetired();
   });
 });
