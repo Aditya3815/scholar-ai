@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { ArrowUp, Bookmark, Check, ChevronDown, EyeOff, FileStack, Landmark, Lightbulb, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, SeparatorHorizontal, Sparkles, Square, TriangleAlert, X } from "lucide-react";
+import { ArrowUp, Bookmark, CalendarRange, Check, ChevronDown, EyeOff, FileStack, Landmark, Lightbulb, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, SeparatorHorizontal, Sparkles, Square, TriangleAlert, X } from "lucide-react";
 import { Component, Suspense, lazy, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type Dispatch, type KeyboardEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { INDIA_SCOPE_HELP, INDIA_SCOPE_LABEL, MAX_CHAT_CHARS, MIN_IDEA_CHARS, canStartNewTopic, textAttrs, yearRangeWords, type RouteMode, type SearchScope } from "@scholar/shared";
 import { useAuth } from "../lib/auth";
@@ -250,6 +250,41 @@ function ChatMenu({ topic, onPrivate, onTopic }: { /** "New topic" can be presse
             <span className="hm-menu-ico"><EyeOff size={16} aria-hidden="true" /></span>
             <span className="hm-menu-txt"><b>Private chat</b><small>Not kept. It is gone when you leave it.</small></span>
           </button>
+        </div>
+      )}
+    </Pop>
+  );
+}
+
+/**
+ * The year of the next search, chosen in the box (a Trending chip sets the same filter from outside): "Papers from 2021 or later". It is the filter that the chip above the box shows, with its own button to take it
+ * away, and it goes with the text (an emptied box has none), so the control is offered once there are words. The years are counted from this year, so that "last 5 years" stays true.
+ */
+function YearMenu({ since, onPick }: { since: number | null; onPick: (year: number | null) => void }) {
+  const thisYear = new Date().getFullYear();
+  const options: { label: string; year: number | null }[] = [
+    { label: "Any year", year: null },
+    ...[1, 3, 5, 10].map((back) => ({ label: `Last ${back === 1 ? "year" : `${back} years`}`, year: thisYear - back })),
+  ];
+  return (
+    <Pop
+      label="Year of the papers"
+      align="start"
+      trigger={(open) => (
+        <button type="button" className="hm-scope hm-year" aria-haspopup="menu" aria-expanded={open} aria-pressed={since !== null} title="Only papers from a year on">
+          <CalendarRange size={15} aria-hidden="true" />
+          <span>{since === null ? "Any year" : `From ${since}`}</span>
+        </button>
+      )}
+    >
+      {(close) => (
+        <div role="menu" aria-label="Year of the papers" className="hm-menu" onKeyDown={menuKeys}>
+          {options.map((o) => (
+            <button key={o.label} type="button" role="menuitemradio" aria-checked={o.year === since} className="hm-menu-item" autoFocus={o.year === since} onClick={() => { onPick(o.year); close(); }}>
+              <span className="hm-menu-txt"><b>{o.label}</b>{o.year !== null && <small>Papers from {yearWords(o.year)}</small>}</span>
+              <Check size={16} className="hm-tick" aria-hidden="true" />
+            </button>
+          ))}
         </div>
       )}
     </Pop>
@@ -554,6 +589,7 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
             onPrivate={() => { startPrivateChat(); window.setTimeout(() => inputRef.current?.focus(), 0); }}
             onTopic={pressNewTopic}
           />
+          {scoped && query.trim() !== "" && <YearMenu since={draft.since} onPick={(year) => { setDraft((d) => ({ ...d, since: year })); inputRef.current?.focus(); }} />}
           {scoped && (
             <button type="button" className="hm-scope" aria-pressed={scope === "india"} onClick={toggleScope} title={INDIA_SCOPE_HELP}>
               <Landmark size={15} aria-hidden="true" />
