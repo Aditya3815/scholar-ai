@@ -5,7 +5,7 @@ import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { easeOut, springPop, stagger } from "../lib/motion";
 import { savedEntry, toggleSaved, useLibrary } from "../lib/library";
 import { canAsk, openOaAsk } from "../lib/oa-ask";
-import { MAX_COMPARE, canCompare, isPicked, togglePick, useCompare } from "../lib/compare";
+import { MAX_PICK, canCompare, isPicked, togglePick, useCompare } from "../lib/compare";
 import { CiteMenu } from "./CiteMenu";
 
 // one formatter for every card: `toLocaleString` makes a new one on every call (about 0.3 ms each at a processor four times slower: a long conversation has four hundred cards)
@@ -246,7 +246,7 @@ function CompareToggle({ paper }: { paper: Paper }) {
   const { picked } = useCompare();
   const on = isPicked(paper, picked);
   return (
-    <button type="button" className="btn btn-ghost btn-sm" aria-pressed={on} disabled={!on && picked.length >= MAX_COMPARE} onClick={() => togglePick(paper)} aria-label={`${on ? "Remove from comparison" : "Compare"}: ${paper.title}`}>
+    <button type="button" className="btn btn-ghost btn-sm" aria-pressed={on} disabled={!on && picked.length >= MAX_PICK} onClick={() => togglePick(paper)} aria-label={`${on ? "Remove from comparison" : "Compare"}: ${paper.title}`}>
       <GitCompareArrows size={15} aria-hidden="true" />
       <span>{on ? "Chosen" : "Compare"}</span>
     </button>

@@ -23,8 +23,8 @@ const empty = (): Record<Aspect, string[]> => ({ aim: [], method: [], data: [], 
 
 /** The abstract as far as the model reads it, and a sentence of it cut at a word when it is very long (still word for word). */
 const MAX_SENTENCE_CHARS = 300;
-const abstractOf = (p: ComparePaper): string => abstractRead(p.abstract);
-const shownSentence = (p: ComparePaper, s: unknown): string => {
+export const abstractOf = (p: ComparePaper): string => abstractRead(p.abstract);
+export const shownSentence = (p: ComparePaper, s: unknown): string => {
   const t = sentenceAt(abstractOf(p), s);
   if (t.length <= MAX_SENTENCE_CHARS) return t;
   const cut = t.lastIndexOf(" ", MAX_SENTENCE_CHARS);
