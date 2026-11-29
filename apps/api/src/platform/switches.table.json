@@ -1259,6 +1259,216 @@
    "(throws)": "off (variable off, bad; override none)"
   }
  },
+ "SEARCH_SEMANTIC": {
+  "(unset)": {
+   "(no binding)": "off (variable off; override none)",
+   "(no key)": "off (variable off; override none)",
+   "\"off\"": "off (variable off; override none)",
+   "\"shadow\"": "off (variable off; override none)",
+   "\"beta\"": "off (variable off; override none)",
+   "\"core\"": "off (variable off; override none)",
+   "\"writer\"": "off (variable off; override none)",
+   "\"on\"": "off (variable off; override none)",
+   "\"dark\"": "off (variable off; override none)",
+   "\" OFF \"": "off (variable off; override none)",
+   "\"Writer\"": "off (variable off; override none)",
+   "\"garbage\"": "off (variable off; override none)",
+   "\"\"": "off (variable off; override none)",
+   "(throws)": "off (variable off; override none)"
+  },
+  "\"off\"": {
+   "(no binding)": "off (variable off; override none)",
+   "(no key)": "off (variable off; override none)",
+   "\"off\"": "off (variable off; override none)",
+   "\"shadow\"": "off (variable off; override none)",
+   "\"beta\"": "off (variable off; override none)",
+   "\"core\"": "off (variable off; override none)",
+   "\"writer\"": "off (variable off; override none)",
+   "\"on\"": "off (variable off; override none)",
+   "\"dark\"": "off (variable off; override none)",
+   "\" OFF \"": "off (variable off; override none)",
+   "\"Writer\"": "off (variable off; override none)",
+   "\"garbage\"": "off (variable off; override none)",
+   "\"\"": "off (variable off; override none)",
+   "(throws)": "off (variable off; override none)"
+  },
+  "\"shadow\"": {
+   "(no binding)": "shadow (variable shadow; override none)",
+   "(no key)": "shadow (variable shadow; override none)",
+   "\"off\"": "off (variable shadow; override off)",
+   "\"shadow\"": "shadow (variable shadow; override shadow)",
+   "\"beta\"": "shadow (variable shadow; override none, bad)",
+   "\"core\"": "shadow (variable shadow; override none, bad)",
+   "\"writer\"": "shadow (variable shadow; override none, bad)",
+   "\"on\"": "shadow (variable shadow; override on)",
+   "\"dark\"": "shadow (variable shadow; override none, bad)",
+   "\" OFF \"": "off (variable shadow; override off)",
+   "\"Writer\"": "shadow (variable shadow; override none, bad)",
+   "\"garbage\"": "shadow (variable shadow; override none, bad)",
+   "\"\"": "shadow (variable shadow; override none, bad)",
+   "(throws)": "shadow (variable shadow; override none, unreadable)"
+  },
+  "\"beta\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\"core\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\"writer\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\"on\"": {
+   "(no binding)": "on (variable on; override none)",
+   "(no key)": "on (variable on; override none)",
+   "\"off\"": "off (variable on; override off)",
+   "\"shadow\"": "shadow (variable on; override shadow)",
+   "\"beta\"": "on (variable on; override none, bad)",
+   "\"core\"": "on (variable on; override none, bad)",
+   "\"writer\"": "on (variable on; override none, bad)",
+   "\"on\"": "on (variable on; override on)",
+   "\"dark\"": "on (variable on; override none, bad)",
+   "\" OFF \"": "off (variable on; override off)",
+   "\"Writer\"": "on (variable on; override none, bad)",
+   "\"garbage\"": "on (variable on; override none, bad)",
+   "\"\"": "on (variable on; override none, bad)",
+   "(throws)": "on (variable on; override none, unreadable)"
+  },
+  "\"dark\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\"ON\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\" on\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\"Core\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\"true\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  },
+  "\"\"": {
+   "(no binding)": "off (variable off, bad; override none)",
+   "(no key)": "off (variable off, bad; override none)",
+   "\"off\"": "off (variable off, bad; override none)",
+   "\"shadow\"": "off (variable off, bad; override none)",
+   "\"beta\"": "off (variable off, bad; override none)",
+   "\"core\"": "off (variable off, bad; override none)",
+   "\"writer\"": "off (variable off, bad; override none)",
+   "\"on\"": "off (variable off, bad; override none)",
+   "\"dark\"": "off (variable off, bad; override none)",
+   "\" OFF \"": "off (variable off, bad; override none)",
+   "\"Writer\"": "off (variable off, bad; override none)",
+   "\"garbage\"": "off (variable off, bad; override none)",
+   "\"\"": "off (variable off, bad; override none)",
+   "(throws)": "off (variable off, bad; override none)"
+  }
+ },
  "CHAT_UNDERSTAND": {
   "(unset)": {
    "(no binding)": "off (variable off; override none)",
@@ -2309,140 +2519,6 @@
    "(throws)": "off (variable off, bad; override none); listed false, not listed false"
   }
  },
- "CHAT_JUDGE": {
-  "(unset)": "on",
-  "\"off\"": "off",
-  "\"OFF\"": "on",
-  "\" off\"": "on",
-  "\"Off\"": "on",
-  "\"on\"": "on",
-  "\"dark\"": "on",
-  "\"\"": "on",
-  "\"false\"": "on",
-  "\"0\"": "on"
- },
- "CHAT_CONTEXT": {
-  "(unset)": "on",
-  "\"off\"": "off",
-  "\"OFF\"": "on",
-  "\" off\"": "on",
-  "\"Off\"": "on",
-  "\"on\"": "on",
-  "\"dark\"": "on",
-  "\"\"": "on",
-  "\"false\"": "on",
-  "\"0\"": "on"
- },
- "SEARCH_PLAINTEXT": {
-  "(unset)": "on",
-  "\"off\"": "off",
-  "\"OFF\"": "on",
-  "\" off\"": "on",
-  "\"Off\"": "on",
-  "\"on\"": "on",
-  "\"dark\"": "on",
-  "\"\"": "on",
-  "\"false\"": "on",
-  "\"0\"": "on"
- },
- "TRENDING": {
-  "(unset)": {
-   "(no binding)": "list empty; job runs",
-   "(no key)": "list shown, KV reads 1; job runs",
-   "\"1\"": "list hidden, KV reads 1; job runs",
-   "\"\"": "list hidden, KV reads 1; job runs",
-   "\"off\"": "list hidden, KV reads 1; job runs",
-   "\"on\"": "list hidden, KV reads 1; job runs"
-  },
-  "\"off\"": {
-   "(no binding)": "list hidden; job stopped",
-   "(no key)": "list hidden, KV reads 0; job stopped",
-   "\"1\"": "list hidden, KV reads 0; job stopped",
-   "\"\"": "list hidden, KV reads 0; job stopped",
-   "\"off\"": "list hidden, KV reads 0; job stopped",
-   "\"on\"": "list hidden, KV reads 0; job stopped"
-  },
-  "\"OFF\"": {
-   "(no binding)": "list hidden; job stopped",
-   "(no key)": "list hidden, KV reads 0; job stopped",
-   "\"1\"": "list hidden, KV reads 0; job stopped",
-   "\"\"": "list hidden, KV reads 0; job stopped",
-   "\"off\"": "list hidden, KV reads 0; job stopped",
-   "\"on\"": "list hidden, KV reads 0; job stopped"
-  },
-  "\" off \"": {
-   "(no binding)": "list hidden; job stopped",
-   "(no key)": "list hidden, KV reads 0; job stopped",
-   "\"1\"": "list hidden, KV reads 0; job stopped",
-   "\"\"": "list hidden, KV reads 0; job stopped",
-   "\"off\"": "list hidden, KV reads 0; job stopped",
-   "\"on\"": "list hidden, KV reads 0; job stopped"
-  },
-  "\"dark\"": {
-   "(no binding)": "list hidden; job runs",
-   "(no key)": "list hidden, KV reads 0; job runs",
-   "\"1\"": "list hidden, KV reads 0; job runs",
-   "\"\"": "list hidden, KV reads 0; job runs",
-   "\"off\"": "list hidden, KV reads 0; job runs",
-   "\"on\"": "list hidden, KV reads 0; job runs"
-  },
-  "\"Dark\"": {
-   "(no binding)": "list hidden; job runs",
-   "(no key)": "list hidden, KV reads 0; job runs",
-   "\"1\"": "list hidden, KV reads 0; job runs",
-   "\"\"": "list hidden, KV reads 0; job runs",
-   "\"off\"": "list hidden, KV reads 0; job runs",
-   "\"on\"": "list hidden, KV reads 0; job runs"
-  },
-  "\" DARK \"": {
-   "(no binding)": "list hidden; job runs",
-   "(no key)": "list hidden, KV reads 0; job runs",
-   "\"1\"": "list hidden, KV reads 0; job runs",
-   "\"\"": "list hidden, KV reads 0; job runs",
-   "\"off\"": "list hidden, KV reads 0; job runs",
-   "\"on\"": "list hidden, KV reads 0; job runs"
-  },
-  "\"on\"": {
-   "(no binding)": "list empty; job runs",
-   "(no key)": "list shown, KV reads 1; job runs",
-   "\"1\"": "list hidden, KV reads 1; job runs",
-   "\"\"": "list hidden, KV reads 1; job runs",
-   "\"off\"": "list hidden, KV reads 1; job runs",
-   "\"on\"": "list hidden, KV reads 1; job runs"
-  },
-  "\"\"": {
-   "(no binding)": "list empty; job runs",
-   "(no key)": "list shown, KV reads 1; job runs",
-   "\"1\"": "list hidden, KV reads 1; job runs",
-   "\"\"": "list hidden, KV reads 1; job runs",
-   "\"off\"": "list hidden, KV reads 1; job runs",
-   "\"on\"": "list hidden, KV reads 1; job runs"
-  },
-  "\"shadow\"": {
-   "(no binding)": "list empty; job runs",
-   "(no key)": "list shown, KV reads 1; job runs",
-   "\"1\"": "list hidden, KV reads 1; job runs",
-   "\"\"": "list hidden, KV reads 1; job runs",
-   "\"off\"": "list hidden, KV reads 1; job runs",
-   "\"on\"": "list hidden, KV reads 1; job runs"
-  },
-  "\"1\"": {
-   "(no binding)": "list empty; job runs",
-   "(no key)": "list shown, KV reads 1; job runs",
-   "\"1\"": "list hidden, KV reads 1; job runs",
-   "\"\"": "list hidden, KV reads 1; job runs",
-   "\"off\"": "list hidden, KV reads 1; job runs",
-   "\"on\"": "list hidden, KV reads 1; job runs"
-  },
-  "\"no\"": {
-   "(no binding)": "list empty; job runs",
-   "(no key)": "list shown, KV reads 1; job runs",
-   "\"1\"": "list hidden, KV reads 1; job runs",
-   "\"\"": "list hidden, KV reads 1; job runs",
-   "\"off\"": "list hidden, KV reads 1; job runs",
-   "\"on\"": "list hidden, KV reads 1; job runs"
-  }
- },
  "READER": {
   "(unset)": {
    "(no binding)": "off (variable off; override none); new reader for a listed account false, for another false",
@@ -3071,6 +3147,140 @@
    "\"garbage\"": "off (variable off, bad; override none); with SHARE on: a listed owner's paper live false, another false; with SHARE off false",
    "\"\"": "off (variable off, bad; override none); with SHARE on: a listed owner's paper live false, another false; with SHARE off false",
    "(throws)": "off (variable off, bad; override none); with SHARE on: a listed owner's paper live false, another false; with SHARE off false"
+  }
+ },
+ "CHAT_JUDGE": {
+  "(unset)": "on",
+  "\"off\"": "off",
+  "\"OFF\"": "on",
+  "\" off\"": "on",
+  "\"Off\"": "on",
+  "\"on\"": "on",
+  "\"dark\"": "on",
+  "\"\"": "on",
+  "\"false\"": "on",
+  "\"0\"": "on"
+ },
+ "CHAT_CONTEXT": {
+  "(unset)": "on",
+  "\"off\"": "off",
+  "\"OFF\"": "on",
+  "\" off\"": "on",
+  "\"Off\"": "on",
+  "\"on\"": "on",
+  "\"dark\"": "on",
+  "\"\"": "on",
+  "\"false\"": "on",
+  "\"0\"": "on"
+ },
+ "SEARCH_PLAINTEXT": {
+  "(unset)": "on",
+  "\"off\"": "off",
+  "\"OFF\"": "on",
+  "\" off\"": "on",
+  "\"Off\"": "on",
+  "\"on\"": "on",
+  "\"dark\"": "on",
+  "\"\"": "on",
+  "\"false\"": "on",
+  "\"0\"": "on"
+ },
+ "TRENDING": {
+  "(unset)": {
+   "(no binding)": "list empty; job runs",
+   "(no key)": "list shown, KV reads 1; job runs",
+   "\"1\"": "list hidden, KV reads 1; job runs",
+   "\"\"": "list hidden, KV reads 1; job runs",
+   "\"off\"": "list hidden, KV reads 1; job runs",
+   "\"on\"": "list hidden, KV reads 1; job runs"
+  },
+  "\"off\"": {
+   "(no binding)": "list hidden; job stopped",
+   "(no key)": "list hidden, KV reads 0; job stopped",
+   "\"1\"": "list hidden, KV reads 0; job stopped",
+   "\"\"": "list hidden, KV reads 0; job stopped",
+   "\"off\"": "list hidden, KV reads 0; job stopped",
+   "\"on\"": "list hidden, KV reads 0; job stopped"
+  },
+  "\"OFF\"": {
+   "(no binding)": "list hidden; job stopped",
+   "(no key)": "list hidden, KV reads 0; job stopped",
+   "\"1\"": "list hidden, KV reads 0; job stopped",
+   "\"\"": "list hidden, KV reads 0; job stopped",
+   "\"off\"": "list hidden, KV reads 0; job stopped",
+   "\"on\"": "list hidden, KV reads 0; job stopped"
+  },
+  "\" off \"": {
+   "(no binding)": "list hidden; job stopped",
+   "(no key)": "list hidden, KV reads 0; job stopped",
+   "\"1\"": "list hidden, KV reads 0; job stopped",
+   "\"\"": "list hidden, KV reads 0; job stopped",
+   "\"off\"": "list hidden, KV reads 0; job stopped",
+   "\"on\"": "list hidden, KV reads 0; job stopped"
+  },
+  "\"dark\"": {
+   "(no binding)": "list hidden; job runs",
+   "(no key)": "list hidden, KV reads 0; job runs",
+   "\"1\"": "list hidden, KV reads 0; job runs",
+   "\"\"": "list hidden, KV reads 0; job runs",
+   "\"off\"": "list hidden, KV reads 0; job runs",
+   "\"on\"": "list hidden, KV reads 0; job runs"
+  },
+  "\"Dark\"": {
+   "(no binding)": "list hidden; job runs",
+   "(no key)": "list hidden, KV reads 0; job runs",
+   "\"1\"": "list hidden, KV reads 0; job runs",
+   "\"\"": "list hidden, KV reads 0; job runs",
+   "\"off\"": "list hidden, KV reads 0; job runs",
+   "\"on\"": "list hidden, KV reads 0; job runs"
+  },
+  "\" DARK \"": {
+   "(no binding)": "list hidden; job runs",
+   "(no key)": "list hidden, KV reads 0; job runs",
+   "\"1\"": "list hidden, KV reads 0; job runs",
+   "\"\"": "list hidden, KV reads 0; job runs",
+   "\"off\"": "list hidden, KV reads 0; job runs",
+   "\"on\"": "list hidden, KV reads 0; job runs"
+  },
+  "\"on\"": {
+   "(no binding)": "list empty; job runs",
+   "(no key)": "list shown, KV reads 1; job runs",
+   "\"1\"": "list hidden, KV reads 1; job runs",
+   "\"\"": "list hidden, KV reads 1; job runs",
+   "\"off\"": "list hidden, KV reads 1; job runs",
+   "\"on\"": "list hidden, KV reads 1; job runs"
+  },
+  "\"\"": {
+   "(no binding)": "list empty; job runs",
+   "(no key)": "list shown, KV reads 1; job runs",
+   "\"1\"": "list hidden, KV reads 1; job runs",
+   "\"\"": "list hidden, KV reads 1; job runs",
+   "\"off\"": "list hidden, KV reads 1; job runs",
+   "\"on\"": "list hidden, KV reads 1; job runs"
+  },
+  "\"shadow\"": {
+   "(no binding)": "list empty; job runs",
+   "(no key)": "list shown, KV reads 1; job runs",
+   "\"1\"": "list hidden, KV reads 1; job runs",
+   "\"\"": "list hidden, KV reads 1; job runs",
+   "\"off\"": "list hidden, KV reads 1; job runs",
+   "\"on\"": "list hidden, KV reads 1; job runs"
+  },
+  "\"1\"": {
+   "(no binding)": "list empty; job runs",
+   "(no key)": "list shown, KV reads 1; job runs",
+   "\"1\"": "list hidden, KV reads 1; job runs",
+   "\"\"": "list hidden, KV reads 1; job runs",
+   "\"off\"": "list hidden, KV reads 1; job runs",
+   "\"on\"": "list hidden, KV reads 1; job runs"
+  },
+  "\"no\"": {
+   "(no binding)": "list empty; job runs",
+   "(no key)": "list shown, KV reads 1; job runs",
+   "\"1\"": "list hidden, KV reads 1; job runs",
+   "\"\"": "list hidden, KV reads 1; job runs",
+   "\"off\"": "list hidden, KV reads 1; job runs",
+   "\"on\"": "list hidden, KV reads 1; job runs"
   }
  }
 }

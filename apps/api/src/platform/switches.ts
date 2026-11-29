@@ -208,6 +208,8 @@ export const SWITCHES = {
   /** the relevance floor: `writer` acts only on what the writer reads */
   CHAT_FLOOR: gate(["off", "shadow", "writer", "on"]),
   CHAT_THINK: gate(["off", "shadow", "on"]),
+  /** the meaning-based rerank of a search (search/semantic.ts): the search words and the best papers' titles and abstract starts are embedded in one call */
+  SEARCH_SEMANTIC: gate(["off", "on"], true),
   CHAT_UNDERSTAND: gate(["off", "shadow", "on"], true),
   CHAT_UNDERSTAND_VISITORS: gate(["off", "shadow", "on"], true),
   CHAT_TOOLS: gate(["off", "shadow", "on"], true),
