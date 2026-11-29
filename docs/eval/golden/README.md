@@ -45,7 +45,7 @@ Reading: the meaning moves the top 5 in about four queries of five, and the term
 
 Reading: the meaning order is better on average (+0.046) and in 18 queries against 6; the gain is largest where the words help least (hinglish +0.078, typos +0.089) and small for English topics. Hindi (5 queries) is noise: for 2 of the 5 no paper of the top 10 is relevant in either order, because the sources do not find Hindi-language papers on those topics (a retrieval problem, which a rerank cannot fix). Limits: 30 queries, an AI judge, a pool of the top 10 only. A sign test on 18 against 6 gives p of about 0.02, but treat it as a strong hint, not a proof.
 
-**Decision: SEARCH_SEMANTIC stays off until a person has spot-checked the judgements**; then it is a one-line change in wrangler.jsonc (`"SEARCH_SEMANTIC": "on"`). Two things to watch when it goes on: the list the page shows first (the sources' word order) is replaced by the meaning order when the search ends, so a result can move once (about 0.6 s later, 1.5 s at worst); and each search spends one embedding call of about 25 short texts.
+**Decision (30 Nov 2026, the owner): SEARCH_SEMANTIC is on** (`wrangler.jsonc`, vars); a person's spot-check of the judgements is still to do, and the switch is one line to turn off again. Two things to watch now it is on: the list the page shows first (the sources' word order) is replaced by the meaning order when the search ends, so a result can move once (about 0.6 s later, 1.5 s at worst); and each search spends one embedding call of about 25 short texts.
 
 ## First live run of queries.json: the search as it is today (30 Nov 2026)
 
