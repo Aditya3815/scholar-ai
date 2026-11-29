@@ -108,34 +108,6 @@ function useQuiet(msg: AssistantMsg): boolean {
   return quiet && working;
 }
 
-const STEPS = [
-  { id: "route", label: "Understanding" },
-  { id: "search", label: "Searching" },
-  { id: "read", label: "Reading the papers" },
-  { id: "write", label: "Writing" },
-  { id: "check", label: "Reading each claim against its sentences" },
-  { id: "general", label: "Writing background" },
-] as const;
-
-function Progress({ m: msg, signedIn }: { m: AssistantMsg; signedIn: boolean }) {
-  // a person who is not signed in gets no written answer, so only the search is shown for them; "Understanding" is there only when Auto is choosing the tool
-  // while the background is written, only what led to it is listed: the search, and (when it happened) the reading
-  const steps = STEPS.filter((s) => (s.id === "route" ? msg.auto : s.id === "general" ? msg.step === "general" : msg.step === "general" ? s.id === "search" : signedIn || s.id === "search"));
-  return (
-    <ol className="chat-steps" aria-label="Progress">
-      {steps.map((s) => {
-        const state = msgDone(msg, s.id) ? "done" : msg.step === s.id ? "now" : "todo";
-        return (
-          <li key={s.id} data-state={state}>
-            <span className="ask-step-dot" aria-hidden="true">{state === "now" ? <span className="pulse-dot" /> : state === "done" ? "✓" : null}</span>
-            <span>{s.label}</span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-const msgDone = (msg: AssistantMsg, step: string) => msg.stepsDone.includes(step as never);
 
 /**
  * The answer text with [n] marks as buttons that point at paper n of the list below. A mark is drawn together with the word before it and the stop after it (`citeParts`), as one piece that moves to the next
@@ -604,9 +576,9 @@ const AssistantTurn = memo(function AssistantTurn({ msg, text, signedIn, flashN,
     <div ref={turn} className="chat-turn" data-status={msg.status} role="group" aria-label={working ? "Reply, being written" : "Reply"} tabIndex={-1}>
       {/* while Auto is still reading the message the step list says so; the line comes once the tool is known (and not at all if the reply failed before that) */}
       {/* M2: the Thinking block, only for a reply whose server sent its lines (CHAT_THINK on); it carries the understood line's controls */}
-      {hasThink(msg) && !lane && (
+      {(hasThink(msg) || (working && !msg.tool)) && !lane && (
         <ThinkBlock
-          msg={msg}
+          msg={hasThink(msg) ? msg : { ...msg, think: [{ id: "start", kind: "note", text: "Reading your message" }] }}
           working={working}
           actions={(l) => (
             <>
@@ -666,7 +638,6 @@ const AssistantTurn = memo(function AssistantTurn({ msg, text, signedIn, flashN,
         </Suspense>
       )}
 
-      {working && !hasThink(msg) && !msg.tool && <Progress m={msg} signedIn={signedIn} />}
       {quiet && <p className="chat-quiet" role="status">Still working… this is taking longer than usual. You can press Stop and try again.</p>}
 
       {/* ONE card from the first word to the checked answer: the words that are being written sit in the card that the answer will be in (the same element, so that it neither jumps nor fades in a second time).
@@ -761,7 +732,7 @@ const AssistantTurn = memo(function AssistantTurn({ msg, text, signedIn, flashN,
       ))}
 
       {/* a finished search that found no paper says so (the server's own line, or this one for a reply kept from before it had one) */}
-      {noPapers(msg) && !msg.notices.some((n) => n.kind === "nothing") && <p className="chat-why" role="note">No papers were found for this.</p>}
+      {noPapers(msg) && msg.general?.kind !== "explanation" && msg.intent !== "answer" && !msg.notices.some((n) => n.kind === "nothing") && <p className="chat-why" role="note">No papers were found for this.</p>}
 
       {working && msg.papers.length === 0 && !msg.papersFinal && msg.step !== "route" ? (
         <ul className="chat-papers" aria-hidden="true">
