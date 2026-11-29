@@ -4,6 +4,7 @@ import type { Deps } from "../platform/deps";
 import type { Env, HonoEnv } from "../platform/env";
 import { gatewayModels } from "../platform/llm/models";
 import { workersAiEmbedder } from "../platform/llm/embedder";
+import { installAiGateway } from "../platform/llm/workers-ai";
 import { workersAiReader } from "../ocr/read";
 import { searchService } from "../search/service";
 import { searchEnvFrom } from "../search/env";
@@ -20,6 +21,7 @@ import { standInDeps, trendingJobStandIn } from "./stand-ins";
  */
 export function depsFor(env: Env): Deps {
   if (standIns(env)) return standInDeps(env);
+  installAiGateway(env.AI_GATEWAY_ID);
   const embedder = env.AI ? workersAiEmbedder(env.AI) : null;
   return {
     dev: devOptions(env),
