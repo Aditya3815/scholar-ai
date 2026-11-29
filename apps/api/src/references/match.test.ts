@@ -597,3 +597,28 @@ describe("a record that has words in its title that the reference does not (an a
     expect(v(ref, long)).not.toBe("verified");
   });
 });
+
+describe("a short title that is the start of a longer one (GAN and Conditional GAN)", () => {
+  const mk = (title: string, fam: string[], year: number) => ({ doi: null, title, authorFamilies: fam, authors: fam, year, venue: null });
+  const gan = mk("Generative Adversarial Nets", ["Goodfellow"], 2014);
+  const cgan = mk("Conditional Generative Adversarial Nets", ["Mirza", "Osindero"], 2014);
+  const goodfellow = "Goodfellow, I., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley, D. Generative adversarial nets. In Advances in Neural Information Processing Systems, 2014.";
+  const mirza = "Mirza, M. and Osindero, S. Conditional generative adversarial nets. arXiv preprint arXiv:1411.1784, 2014.";
+  it("a reference to the first paper is verified by it and not by the Conditional one", () => {
+    expect(verdict(gan, checkMatch(goodfellow, gan))).toBe("verified");
+    expect(verdict(cgan, checkMatch(goodfellow, cgan))).toBe("title_only");
+    expect(pickBest(goodfellow, [cgan, gan])?.cand.title).toBe("Generative Adversarial Nets");
+  });
+  it("a reference to the Conditional paper is verified by it and not by the plain one", () => {
+    expect(verdict(cgan, checkMatch(mirza, cgan))).toBe("verified");
+    expect(verdict(gan, checkMatch(mirza, gan))).toBe("title_only");
+  });
+});
+
+describe("referenceKind: a book by its publisher", () => {
+  it("reads a reference that names a textbook publisher as a book, and a journal article of the same publisher as not", () => {
+    expect(referenceKind("Hastie, T., Tibshirani, R., & Friedman, J. (2017). The Elements of Statistical Learning. Springer, New York.")).toBe("book");
+    expect(referenceKind("Bishop, C. (2006). Pattern Recognition and Machine Learning. Springer.")).toBe("book");
+    expect(referenceKind("Chen, T. (2020). A study of x. Journal of Y, 12(3), 45-67. Springer.")).toBeNull();
+  });
+});

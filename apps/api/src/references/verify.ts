@@ -11,6 +11,7 @@ import {
   openAlexByDoi,
   openAlexSearchTitle,
   type LookupEnv,
+  openLibrarySearchTitle,
 } from "./lookup";
 import { spacedTitle, checkIdentified, checkLocator, checkMatch, confidence, doiCandidates, dropBrokenWords, extractArxivId, extractYears, firstAuthorFamily, joinHyphenated, nearestYear, pickBest, referenceKind, searchTitle, verdict, type Candidate, type MatchChecks, type MatchVerdict } from "./match";
 
@@ -224,6 +225,27 @@ async function viaSearch(text: string, spaced: string, env: LookupEnv): Promise<
   return l.tried && r.status === "not_found" && !searchTitle(spaced) && !searchTitle(text) ? { ...r, reason: LOCATOR_NOT_FOUND } : r;
 }
 
+/**
+ * Open Library, for a reference that reads as a book. The record's year is when the book was first published, a reference often cites a later edition: with the whole title and
+ * the first author confirmed, a different year is a note to check the edition, not a mismatch.
+ */
+async function viaBookCatalogue(text: string, spaced: string, env: LookupEnv): Promise<RefResult | null> {
+  const title = searchTitle(text);
+  if (!title) return null;
+  let cands: Candidate[];
+  try {
+    cands = await openLibrarySearchTitle(dropBrokenWords(spacedTitle(title, spaced)), env);
+  } catch {
+    return null;
+  }
+  const best = pickBest(text, cands);
+  if (!best) return null;
+  const { cand, checks } = best;
+  if (checks.title < 0.95 || checks.author !== true) return null;
+  const edition = checks.year === false && cand.year != null ? ` The catalogue gives ${cand.year}, the year the book first appeared: check the year of the edition you cite.` : "";
+  return { ...result(text, "verified", `Matches ${describe(cand)}. Found in Open Library, a book catalogue.${edition}`, cand, checks), };
+}
+
 async function viaTitle(text: string, spaced: string, env: LookupEnv): Promise<RefResult> {
   const { cands, partialFailure } = await candidatesFor(text, env);
   let best = pickBest(text, cands);
@@ -238,6 +260,11 @@ async function viaTitle(text: string, spaced: string, env: LookupEnv): Promise<R
   const kind = referenceKind(text);
   // a patent is in neither registry, and "a real paper with a similar title exists" would be a claim about something that is not a paper
   if (kind === "patent" && !(best && verdict(best.cand, best.checks) === "verified")) return result(text, "not_found", KIND_TEXT.patent);
+  // A book is in a catalogue, not in Crossref: asked only when the registries did not confirm it, and a failing catalogue never changes the answer.
+  if (kind === "book" && !(best && verdict(best.cand, best.checks) === "verified")) {
+    const book = await viaBookCatalogue(text, spaced, env);
+    if (book) return book;
+  }
   if (!best) return partialFailure ? result(text, "unverifiable", COULD_NOT_CHECK) : result(text, "not_found", kind ? KIND_TEXT[kind] : `No matching paper was found in ${where}.`);
   const v = verdict(best.cand, best.checks);
   if (v === "different" && partialFailure) return result(text, "unverifiable", COULD_NOT_CHECK, null, best.checks);

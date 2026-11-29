@@ -206,6 +206,39 @@ async function openAlexSearchTitleLive(clean: string, env: LookupEnv, rows: numb
   return (body.results ?? []).map((w) => fromOpenAlex(w)).filter((c): c is Candidate => !!c);
 }
 
+type OLDoc = { title?: string; author_name?: string[]; first_publish_year?: number; publisher?: string[] };
+
+/**
+ * Open Library (a free book catalogue, no key): a book is in it, not in Crossref. Asked only for a reference that reads as a book and that Crossref
+ * and OpenAlex did not confirm. Same rules as the other searches: only what the service said is kept, a failure is a LookupError.
+ */
+export async function openLibrarySearchTitle(title: string, env: LookupEnv, rows = 6): Promise<Candidate[]> {
+  const clean = title.replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 200);
+  if (clean.split(" ").length < 2) return [];
+  return remembered(env, "openlibrary-title", [clean.toLowerCase(), String(rows)], () => openLibrarySearchTitleLive(clean, env, rows));
+}
+async function openLibrarySearchTitleLive(clean: string, env: LookupEnv, rows: number): Promise<Candidate[]> {
+  const params = new URLSearchParams({ title: clean, limit: String(rows), fields: "title,author_name,first_publish_year,publisher" });
+  const res = await f(env)(`https://openlibrary.org/search.json?${params}`, { headers: { "User-Agent": `SodhsetuRefCheck/0.1 (mailto:${env.CROSSREF_MAILTO})` }, signal: AbortSignal.timeout(10_000) }).catch((e) => {
+    throw new LookupError(`Open Library unreachable: ${e instanceof Error ? e.message : e}`);
+  });
+  if (!res.ok) throw new LookupError(`Open Library HTTP ${res.status}`);
+  const body = (await res.json()) as { docs?: OLDoc[] };
+  return (body.docs ?? [])
+    .filter((d) => !!d.title)
+    .map((d): Candidate => {
+      const names = (d.author_name ?? []).filter((n) => typeof n === "string");
+      return {
+        doi: null,
+        title: plainTitle(d.title!),
+        authorFamilies: names.map((n) => n.trim().split(/\s+/).pop() ?? "").filter(Boolean),
+        authors: names,
+        year: d.first_publish_year ?? null,
+        venue: d.publisher?.[0] ?? null,
+      };
+    });
+}
+
 /** Does the DOI resolve at all (any registration agency)? */
 export async function doiResolves(doi: string, env: LookupEnv): Promise<boolean> {
   return remembered(env, "doi-handle", [doi.toLowerCase()], () => doiResolvesLive(doi, env));

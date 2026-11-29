@@ -443,8 +443,8 @@ export function spacedTitle(title: string, printed: string): string {
 
 export type SourceKind = "web" | "book" | "report" | "thesis" | "patent";
 
-const JOURNAL_SIGNS = /\b(journal|j\.|proc\.|proceedings|transactions|letters|review|annals|vol\.?\s*\d|\d+\s*\(\d+\)|\d+\s*:\s*\d+\s*[-–]\s*\d+)/i;
-const PUBLISHER = /\b(press|publishers?|publishing|wiley|elsevier|mcgraw[- ]hill|prentice|pearson|routledge|sage publications|springer[- ]verlag|isbn)\b/i;
+const JOURNAL_SIGNS = /\b(journal|j\.(?=\s+[a-z]{2,}\.)|proc\.|proceedings|transactions|letters|review|annals|vol\.?\s*\d|\d+\s*\(\d+\)|\d+\s*:\s*\d+\s*[-–]\s*\d+)/i;
+const PUBLISHER = /\b(press|publishers?|publishing|wiley|elsevier|mcgraw[- ]hill|prentice|pearson|routledge|sage publications|springer(?:[- ]verlag)?|o.reilly|addison[- ]wesley|cengage|taylor (?:&|and) francis|crc|morgan kaufmann|world scientific|narosa|isbn)\b/i;
 const REPORT = /\b(report|white paper|handbook|census|guidelines|situation report|ministry|government of|world health organi[sz]ation|unicef|unesco|nddb|policy brief|working paper)\b/i;
 const THESIS = /\b(ph\.?\s?d\.?|doctoral|master'?s|m\.?\s?tech|dissertation|thesis)\b/i;
 // a patent is cited by its office or its number ("U.S. Patent No. 12,494,214", "Patent Application No. 18/739,899"); the word alone is also in the title of papers about patents
