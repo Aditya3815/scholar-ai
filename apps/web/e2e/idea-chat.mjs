@@ -42,7 +42,9 @@ try {
   await page.locator(".hm-input").fill(IDEA);
   await page.keyboard.press("Enter");
   await page.locator(".chat-offer").waitFor({ timeout: 20000 });
-  ok(/Idea Check/.test(await page.locator(".chat-und").first().innerText()) && await page.getByRole("button", { name: "Check it here" }).isVisible() && await page.getByRole("button", { name: "Open the Idea Check page" }).isVisible(), "the idea is taken for Idea Check; the card offers to check it here or to open the page");
+  // with the Thinking block on (production) the understanding is its "understood" line; the "I understood" label is only drawn with it off
+  const understood = (await page.locator('.think-lines li[data-kind="understood"]').count()) ? await page.locator('.think-lines li[data-kind="understood"]').first().textContent() : await page.locator(".chat-und").first().innerText();
+  ok(/idea/i.test(understood ?? "") && /Idea Check/.test(await page.locator(".chat-offer").innerText()) && await page.getByRole("button", { name: "Check it here" }).isVisible() && await page.getByRole("button", { name: "Open the Idea Check page" }).isVisible(), "the idea is taken for Idea Check; the card offers to check it here or to open the page");
   ok(/searches only after you have seen and approved the search plan/.test(await page.locator(".chat-offer").innerText()), "and says it searches only after the plan is approved");
   ok(requests.length === 0 && await page.locator(".chat-idea").count() === 0, "nothing has been sent to Idea Check yet");
 
