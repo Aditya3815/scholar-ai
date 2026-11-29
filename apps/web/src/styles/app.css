@@ -1172,3 +1172,7 @@
   font-size: var(--fs-sm);
   font-weight: 450;
 }
+
+/* A checkbox or a radio button is a target of at least 24 by 24 px (WCAG 2.2, 2.5.8): the native box is 13 px, and the range slider of the reading controls was 16 px high. e2e/mobile-sweep.mjs measures them on a phone. */
+input[type="checkbox"], input[type="radio"] { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--accent); }
+.rc input[type="range"] { min-height: 1.5rem; }
