@@ -53,6 +53,7 @@ export const SUITES = [
   { label: "browser: chat (prompt box)", file: "web/e2e/chat.mjs", browser: true, reset: true },
   { label: "browser: chat performance", file: "web/e2e/chat-perf.mjs", browser: true, reset: true },
   { label: "browser: chat script and look (C5, C6)", file: "web/e2e/chat-look.mjs", browser: true, reset: true },
+  { label: "browser: every page on a phone, in each theme (overflow, target size, axe)", file: "web/e2e/mobile-sweep.mjs", browser: true, reset: true },
   { label: "browser: chat polish (composer, edge, arrow, Home, no examples)", file: "web/e2e/polish-chat.mjs", browser: true, reset: true },
   { label: "browser: typing in bursts (React update depth)", file: "web/e2e/typing-burst.mjs", browser: true, reset: true, needs: { READER: ["off"] } },
   { label: "browser: new topic and the did-not-finish line", file: "web/e2e/new-topic.mjs", browser: true, reset: true },

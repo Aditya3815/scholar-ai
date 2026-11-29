@@ -308,7 +308,7 @@
 .hm-rem-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.6rem; }
 .hm-rem-off { margin-left: auto; }
 .settings-check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
-.settings-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.settings-check input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
 
 /* ---------- My Workspace: highlights by colour, named colours, asking about them ---------- */
 .hl-tools { display: grid; gap: 0.4rem; padding: 0 0 0.6rem; }
