@@ -32,7 +32,7 @@ jobs:
         continue-on-error: true
         env:
           EVAL_MODE: record
-          UNDERSTAND_MODELS: "@cf/qwen/qwen3-30b-a3b-fp8"
+          UNDERSTAND_MODELS: "@cf/openai/gpt-oss-120b,@cf/qwen/qwen3.8-27b"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # Only the recordings are committed; anything else the run touched is left out.

@@ -10,6 +10,7 @@ export const PRICES: Record<string, Price> = {
   "@cf/openai/gpt-oss-20b": { in: 0.2, out: 0.3 },
   "@cf/google/gemma-4-26b-a4b-it": { in: 0.1, out: 0.3 },
   "@cf/qwen/qwen3-30b-a3b-fp8": { in: 0.051, out: 0.335 },
+  "@cf/qwen/qwen3.8-27b": { in: 0.45, out: 3.2 },
   "@cf/meta/llama-3.1-8b-instruct-fp8-fast": { in: 0.045, out: 0.384 },
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast": { in: 0.293, out: 2.253 },
   "@cf/meta/llama-4-scout-17b-16e-instruct": { in: 0.27, out: 0.85 },
