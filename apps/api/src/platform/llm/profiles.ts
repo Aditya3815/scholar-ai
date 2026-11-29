@@ -12,7 +12,7 @@ export const PROFILES = {
   /** The router of Auto mode (chat/router.ts): which tool a message is for, and a follow-up read with its earlier turns. */
   route: complete("route", "classify", { timeoutMs: 30_000 }),
   /** The Understand step (understand/understand.ts): the step itself gives up sooner (UNDERSTAND_TIMEOUT_MS) and lets the rules decide. */
-  understand: complete("understand", "understand", { timeoutMs: 8_000 }),
+  understand: complete("understand", "understand", { timeoutMs: 12_000 }),
   /** The conversation reply of the Understand step (intent `chat`): a few lines. */
   chatReply: complete("chatReply", "understand", { timeoutMs: 15_000 }),
   /** The prompt box's answer from the papers, and the background from general knowledge (chat/answer.ts, chat/general.ts). */

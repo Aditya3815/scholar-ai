@@ -82,9 +82,9 @@ export const percentile = (xs: number[], p: number): number => {
  */
 export const TARGET_GATES = { singleIntentAccuracyAbove: 0.95, multiTurnAccuracyMin: 0.9, routeTurnsActedOnRightlyMin: 0.9 } as const;
 export const UNDERSTAND_GATES = {
-  singleIntentAccuracyAbove: 0.9,
+  singleIntentAccuracyAbove: TARGET_GATES.singleIntentAccuracyAbove,
   greetingSearchesMax: 0,
-  multiTurnAccuracyMin: 0.85,
+  multiTurnAccuracyMin: TARGET_GATES.multiTurnAccuracyMin,
   routeTurnsActedOnRightlyMin: 0.82,
   newTopicLeaksMax: 0,
   chatLeaksMax: 0,
