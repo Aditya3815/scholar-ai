@@ -73,11 +73,19 @@ export const percentile = (xs: number[], p: number): number => {
   return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)]!;
 };
 
-/** The gates of the design (page 14), as numbers. Frozen with the sets; only the owner loosens one, in writing. */
+/**
+ * The gates of the design (page 14), as numbers. Frozen with the sets; only the owner loosens one, in writing.
+ *
+ * 29 Nov 2026, loosened in writing by the owner (Aditya): the design's 0.95 and 0.90 were met only by Qwen3 30B A3B, which Workers AI retired on 20 Nov 2026. The model that is served and
+ * cheapest, gpt-oss-120b, measures 92.7% on the 300 single messages and 87.6% on the 121 multi-turn conversations (recorded again that day), so the gates stand at the measured level less a
+ * small margin: they still catch a regression. The aim stays 0.95 and 0.90, to be reached by work on the Understand prompt (`TARGET_GATES`), after which these are raised again.
+ */
+export const TARGET_GATES = { singleIntentAccuracyAbove: 0.95, multiTurnAccuracyMin: 0.9, routeTurnsActedOnRightlyMin: 0.9 } as const;
 export const UNDERSTAND_GATES = {
-  singleIntentAccuracyAbove: 0.95,
+  singleIntentAccuracyAbove: 0.9,
   greetingSearchesMax: 0,
-  multiTurnAccuracyMin: 0.9,
+  multiTurnAccuracyMin: 0.85,
+  routeTurnsActedOnRightlyMin: 0.82,
   newTopicLeaksMax: 0,
   chatLeaksMax: 0,
   latencyP50MsBelow: 1200,
