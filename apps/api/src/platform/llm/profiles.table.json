@@ -55,7 +55,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -82,6 +82,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "low"
      }
     }
    }
@@ -94,7 +97,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -104,7 +107,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -131,6 +134,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "low"
      }
     }
    }
@@ -143,7 +149,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1035,7 +1041,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1062,6 +1068,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "medium"
      }
     }
    }
@@ -1074,7 +1083,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1084,7 +1093,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1111,6 +1120,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "low"
      }
     }
    }
@@ -1123,7 +1135,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1133,7 +1145,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1160,6 +1172,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "low"
      }
     }
    }
@@ -1172,7 +1187,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1182,7 +1197,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1209,6 +1224,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "high"
      }
     }
    }
@@ -1221,7 +1239,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1231,7 +1249,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1258,6 +1276,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "medium"
      }
     }
    }
@@ -1270,7 +1291,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1280,7 +1301,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1307,6 +1328,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "low"
      }
     }
    }
@@ -1319,7 +1343,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1329,7 +1353,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1356,6 +1380,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "low"
      }
     }
    }
@@ -1368,7 +1395,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }
@@ -1378,7 +1405,7 @@
   "kind": "complete",
   "ai": [
    {
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "body": {
      "messages": [
       {
@@ -1405,6 +1432,9 @@
         }
        }
       }
+     },
+     "reasoning": {
+      "effort": "high"
      }
     }
    }
@@ -1417,7 +1447,7 @@
     "subject": "user-1",
     "task": "understand",
     "sensitivity": "private",
-    "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "model": "@cf/openai/gpt-oss-120b",
     "ok": 1,
     "label": "the_caller_label"
    }

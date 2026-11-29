@@ -8,9 +8,12 @@ import type { ModelRef } from "./types";
  * not one). gpt-oss-120b is the
  * fallback: already benchmarked for the private lane, and second-best on the single messages. No model met the latency budget through wrangler's proxy; shadow measures it in the Worker.
  */
+// 29 Nov 2026: Qwen3 30B A3B was retired by Workers AI on 20 Nov 2026 (every call answers 410, code 5028), so it is no longer in the chain: each message had a failed first call before the second model
+// was asked. gpt-oss-120b, which was already the one answering, goes first (the cheapest model that is still served: Qwen3.8 27B costs about 9 times as much for input and 10 times for output, which the
+// free allowance of 10,000 neurons a day would not carry), and Qwen3.8 27B, the same family as the model that measured best, is the second. The eval has to be recorded again for this order (the record workflow).
 export const UNDERSTAND_CHAIN: ModelRef[] = [
-  { provider: "workersai", model: "@cf/qwen/qwen3-30b-a3b-fp8" },
   { provider: "workersai", model: "@cf/openai/gpt-oss-120b" },
+  { provider: "workersai", model: "@cf/qwen/qwen3.8-27b" },
 ];
 
 /**
