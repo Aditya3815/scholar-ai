@@ -141,6 +141,11 @@ type SecretsAndVariables = {
    * stripJats: Crossref's abstract and DOAJ's title and abstract are cleaned while the response is read, before the cache, with the switch off too. Anything else, or nothing, is the fix.
    */
   SEARCH_PLAINTEXT?: string;
+  /**
+   * A gate: "on" lets the search reorder the best papers of a list by meaning as well as by words (one embedding call of the query and the 24 best papers, src/search/semantic.ts).
+   * Off (the default, and any other value): the order the word-based rerank gave. The answer is still the same papers; a failing or slow embedder leaves the order as it was.
+   */
+  SEARCH_SEMANTIC?: string;
   /** Pages of a scanned paper one person may have read per day (default OCR_PAGES_PER_DAY of shared). A value that is not a whole number from 1 to 2000 is ignored. */
   OCR_PAGES_PER_DAY?: string;
 

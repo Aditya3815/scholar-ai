@@ -6,6 +6,8 @@ export type SearchEnv = Pick<Env, "OPENALEX_API_KEY" | "NCBI_API_KEY" | "S2_API_
   store: CacheStore;
   /** Reserves a Semantic Scholar slot (1 req/s global). Resolves to ms to wait, or null if the queue is too long. Absent in tests/eval. */
   s2Gate?: (maxWaitMs: number) => Promise<number | null>;
+  /** Texts to vectors, present only when the SEARCH_SEMANTIC gate is on (search/semantic.ts). */
+  embed?: (texts: string[]) => Promise<number[][]>;
 };
 
 /** Provider ka raw result; merge ke baad `Paper` banta hai. */

@@ -4,6 +4,7 @@ import { applyDoiChecks, checkDois } from "./doi-check";
 import { crossref } from "./crossref";
 import { mergeAndRank } from "./merge";
 import { rerank } from "./rank";
+import { semanticRerank } from "./semantic";
 import { plainPapers } from "./normalize";
 import { openalex } from "./openalex";
 import { pubmed } from "./pubmed";
@@ -153,6 +154,6 @@ export async function runSearch(
   const doiCheck = await applyDoiIntegrity(env, fused);
   const retractionCheck = await applyRetractions(env, fused); // after the DOI check, so removed DOIs are not looked up
   // best match first, last: the checks above are asked for the same papers in the same order whatever the rerank does (their recorded answers in apps/api/eval are found by that order)
-  const results = rerank(fused, q);
+  const results = await semanticRerank(rerank(fused, q), q, env.embed);
   return { query: q, results, providers, doiCheck, retractionCheck, tookMs: Date.now() - started, ...(alsoSearched.length ? { alsoSearched } : {}), ...(scope !== "all" ? { scope } : {}) };
 }
