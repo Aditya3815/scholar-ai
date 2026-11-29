@@ -579,11 +579,20 @@ try {
     // changes that cross: a third window, offline, changes the block while this one saves it, then comes back
     const { ctx: offCtx, page: away } = await openReader(desk(1280, 800));
     await away.locator(".nb-bar").waitFor({ timeout: 10000 });
+    // a window opens on the first page of the list, which is no longer the page the other windows write in (earlier sections made pages): open that one, or the two never touch the same block
+    await pageTab(away, "Notes").click();
+    await away.locator(".nb-title").filter({ hasText: /^Notes$/ }).first().waitFor({ timeout: 5000 }).catch(() => {});
     await offCtx.setOffline(true);
     await edit(away, 0, " two again");
     await away.locator(".nb-save", { hasText: "Offline: kept on this device" }).waitFor({ timeout: 8000 });
     await edit(page, 0, " one again");
     await saved(page);
+    // `saved` can see the "Saved" of the earlier edit before this one has been sent: wait until the server has it, or the offline window may save first (no clash for it; the toast then goes to this one)
+    for (let k = 0; k < 40; k++) {
+      const md = (await pagesOnServer()).find((p) => p.title === "Notes")?.blocks.find((b) => b.kind === "text")?.md ?? "";
+      if (md.includes("one again")) break;
+      await sleep(250);
+    }
     await offCtx.setOffline(false);
     await away.locator(".desk-toast", { hasText: "Updated from another window" }).waitFor({ timeout: 15000 });
     ok(true, "both windows changed the same block at once: the one that saves second is told Updated from another window");
