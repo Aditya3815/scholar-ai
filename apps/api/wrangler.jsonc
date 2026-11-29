@@ -69,7 +69,7 @@
   // "READER", "SHARE", "LIVE": "on" (24 Nov 2026, the owner: "sara ka sara changes publically live karo"): the new Paper Reader with its notes, ink and agents, sharing a paper
   // (invitations by e-mail, links, comments) and live presence are for every account, no longer only the owner's (they were "dark" since 13, 19 and 20 Nov). Their privacy
   // sentences are on the page (draft-23). Off at once for everyone: `flag:READER off`, `flag:SHARE off` or `flag:LIVE off` in CACHE; "dark" puts one back to the beta lists.
-  "vars": { "EXPECT_CRON": "1", "TRENDING": "off", "MCP": "beta", "CHAT_TOOLS": "on", "CHAT_UNDERSTAND": "on", "CHAT_THINK": "on", "CHAT_FLOOR": "writer", "READER": "on", "SHARE": "on", "LIVE": "on", "AI_GATEWAY_ID": "sodhsetu" },
+  "vars": { "EXPECT_CRON": "1", "TRENDING": "off", "MCP": "beta", "CHAT_TOOLS": "on", "CHAT_UNDERSTAND": "on", "CHAT_THINK": "on", "CHAT_FLOOR": "writer", "READER": "on", "SHARE": "on", "LIVE": "on", "AI_GATEWAY_ID": "sodhsetu", "SEARCH_SEMANTIC": "on" },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true },
 

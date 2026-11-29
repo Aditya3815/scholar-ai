@@ -55,6 +55,7 @@ export function HowWeVerifyPage() {
       <h2>Search results</h2>
       <ul>
         <li>Five services are searched at once and duplicates are merged by DOI.</li>
+        <li>Your search words, and the titles and first lines of the abstracts of the best papers found, are turned into numbers by the private AI service we run, only to put the closest papers first. Nothing is kept.</li>
         <li>Every DOI is checked: does it exist, and does the registered title agree with the record? A DOI that fails is removed from the result, so you cannot cite something that is not there.</li>
         <li>Every DOI is checked against Retraction Watch data (through Crossref), and retracted papers are marked clearly.</li>
       </ul>

@@ -459,6 +459,12 @@ const FLAG_SENTENCES: readonly (FlagSentence & { flag: SwitchName })[] = [
       "Even when you are not signed in, a message you write in Auto is sent to the private AI service we run so that it can be understood; it is not kept and not used for training. To limit how often this happens, we count these messages for the day under a one-way code made from your internet address and the date, which is deleted after two days.",
     at: ["on"],
   },
+  // SEARCH_SEMANTIC (30 Nov 2026, the owner switched it on): the search words and the best papers' titles and abstract starts go to the private embedding service for one call per search.
+  {
+    flag: "SEARCH_SEMANTIC",
+    at: ["on"],
+    sentence: "Your search words, and the titles and first lines of the abstracts of the best papers found, are turned into numbers by the private AI service we run, only to put the closest papers first. Nothing is kept.",
+  },
   // CHAT_TOOLS (docs/design/chat-tools.md, the owner's request of 9 Nov 2026): tools run in the reply. Written on 9 Nov 2026 and NOT on the page yet: it waits for the owner's read, and the privacy version
   // moves with it (the commit that sets "CHAT_TOOLS": "on" puts it under "Your papers and ideas").
   {

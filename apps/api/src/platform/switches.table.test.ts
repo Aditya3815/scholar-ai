@@ -25,7 +25,7 @@ const kvStates = (): KvState[] => [
   { label: "(throws)", cache: { get: async () => { throw new Error("503"); } } as unknown as KVNamespace },
 ];
 
-const GATES = ["CHAT_COUNTERS", "CHAT_FAILPOLICY", "CHAT_SAFETY", "CHAT_CLEAN", "CHAT_FLOOR", "CHAT_THINK", "CHAT_UNDERSTAND", "CHAT_UNDERSTAND_VISITORS", "CHAT_TOOLS", "MCP", "MCP_CHECK_CLAIM", "READER", "SHARE", "LIVE"] as const;
+const GATES = ["CHAT_COUNTERS", "CHAT_FAILPOLICY", "CHAT_SAFETY", "CHAT_CLEAN", "CHAT_FLOOR", "CHAT_THINK", "SEARCH_SEMANTIC", "CHAT_UNDERSTAND", "CHAT_UNDERSTAND_VISITORS", "CHAT_TOOLS", "MCP", "MCP_CHECK_CLAIM", "READER", "SHARE", "LIVE"] as const;
 type Gate = (typeof GATES)[number];
 
 /** The reading of one gate, as every caller makes it: through the registry. */
