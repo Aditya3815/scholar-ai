@@ -1,4 +1,4 @@
-import { words } from "@scholar/shared";
+import { ASKS_REFERENCES, words } from "@scholar/shared";
 
 /** Embeddings are stored as little-endian float32 BLOBs; retrieval is cosine similarity plus a small keyword signal. */
 
@@ -53,14 +53,19 @@ export type Scored<T> = T & { score: number };
 
 /**
  * Hybrid rank: 0.75 * semantic + 0.25 * keyword. `semantic` is cosine rescaled so typical values spread over 0..1.
+ * A passage of the reference list counts for REFERENCE_WEIGHT of its score unless the question is about references (sections.ts).
  * Chunks whose embedding has a different length than the question's (a different model) are ranked on keywords alone.
  */
-export function rank<T extends { text: string; embedding?: Float32Array | null }>(question: string, qVec: ArrayLike<number> | null, chunks: T[], k: number): Scored<T>[] {
+export const REFERENCE_WEIGHT = 0.4;
+
+export function rank<T extends { text: string; embedding?: Float32Array | null; kind?: string | null }>(question: string, qVec: ArrayLike<number> | null, chunks: T[], k: number): Scored<T>[] {
   const q = keywords(question);
+  // A reference list is full of titles and names that match a question's words but answer nothing: held back, unless the question is about references.
+  const hold = ASKS_REFERENCES.test(question) ? 1 : REFERENCE_WEIGHT;
   return chunks
     .map((c) => {
       const sem = qVec && c.embedding && c.embedding.length === qVec.length ? Math.max(0, cosine(qVec, c.embedding)) : 0;
-      return { ...c, score: 0.75 * sem + 0.25 * lexical(q, c.text) };
+      return { ...c, score: (0.75 * sem + 0.25 * lexical(q, c.text)) * (c.kind === "references" ? hold : 1) };
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, k);

@@ -46,7 +46,8 @@ import {
   type PaperInfo,
 } from "@scholar/shared";
 import { requireUser, type Door } from "../auth/service";
-import { ASK_MODES, MAX_SELECTION_CHARS, roleAtLeast, type PaperAccess, type ShareRole } from "@scholar/shared";
+import type { SectionKind } from "@scholar/shared";
+import { ASK_MODES, MAX_SELECTION_CHARS, SECTION_KINDS, sectionOf, roleAtLeast, type PaperAccess, type ShareRole } from "@scholar/shared";
 import { requirePaper, type PaperDoor } from "./paper-gate";
 import { shareOnFor, shareSwitchedOn } from "./share-flag";
 import { liveOnFor, liveSwitchedOn } from "./live-flag";
@@ -73,6 +74,7 @@ import { readJpeg } from "../ocr/jpeg";
 import { DailyLimitError, ReadFailedError, finishIfDone, readScanPage, registerScan, scanInfo, scanTexts } from "../ocr/process";
 import { askOutcome, countOutcome } from "../outcomes";
 import { deny } from "../problem";
+import { sha256HexBytes } from "../hash";
 import type { Env, HonoEnv } from "../platform/env";
 
 export const documentRoutes = new Hono<HonoEnv>();
@@ -262,21 +264,26 @@ documentRoutes.post("/", async (c) => {
     const declared = Number(c.req.header("content-length") ?? "");
     if (Number.isFinite(declared) && declared > MAX_DOC_BYTES) return deny(c, 413, "too_large", "That PDF is too large", `The limit is ${MAX_DOC_BYTES / 1024 / 1024} MB.`);
 
-    const totals = await c.env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(size_bytes), 0) AS bytes FROM documents WHERE user_id = ?1").bind(user.id).first<{ n: number; bytes: number }>();
-    if ((totals?.n ?? 0) >= MAX_DOCS_PER_USER) return deny(c, 409, "library_full", "Your paper library is full", `You can keep ${MAX_DOCS_PER_USER} papers. Delete one to add another.`);
-
     const body = await c.req.arrayBuffer();
     if (body.byteLength > MAX_DOC_BYTES) return deny(c, 413, "too_large", "That PDF is too large", `The limit is ${MAX_DOC_BYTES / 1024 / 1024} MB.`);
-    if ((totals?.bytes ?? 0) + body.byteLength > MAX_TOTAL_DOC_BYTES) return deny(c, 409, "storage_full", "Your storage is full", "Delete a paper to free up space.");
     // Magic bytes, not the Content-Type header, decide whether this is a PDF.
     const head = new TextDecoder().decode(new Uint8Array(body.slice(0, 1024)));
     if (!head.includes("%PDF-")) return deny(c, 415, "not_a_pdf", "That file is not a PDF");
+
+    // The same file, already in this person's library, is not stored again (and does not count against the limits): the first copy is returned.
+    const hash = await sha256HexBytes(body);
+    const same = await c.env.DB.prepare("SELECT id FROM documents WHERE user_id = ?1 AND content_sha256 = ?2 ORDER BY created_at LIMIT 1").bind(user.id, hash).first<{ id: string }>();
+    if (same) return c.json({ document: toInfo((await owned(c, user.id, same.id))!), duplicate: true }, 200);
+
+    const totals = await c.env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(size_bytes), 0) AS bytes FROM documents WHERE user_id = ?1").bind(user.id).first<{ n: number; bytes: number }>();
+    if ((totals?.n ?? 0) >= MAX_DOCS_PER_USER) return deny(c, 409, "library_full", "Your paper library is full", `You can keep ${MAX_DOCS_PER_USER} papers. Delete one to add another.`);
+    if ((totals?.bytes ?? 0) + body.byteLength > MAX_TOTAL_DOC_BYTES) return deny(c, 409, "storage_full", "Your storage is full", "Delete a paper to free up space.");
 
     const id = randomId();
     const filename = safeFilename(c.req.header("x-filename"));
     await c.env.FILES.put(pdfKey(user.id, id), body, { httpMetadata: { contentType: "application/pdf" } });
     try {
-      await c.env.DB.prepare("INSERT INTO documents (id, user_id, title, filename, size_bytes) VALUES (?1, ?2, ?3, ?4, ?5)").bind(id, user.id, titleFrom(filename), filename, body.byteLength).run();
+      await c.env.DB.prepare("INSERT INTO documents (id, user_id, title, filename, size_bytes, content_sha256) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(id, user.id, titleFrom(filename), filename, body.byteLength, hash).run();
     } catch (e) {
       await c.env.FILES.delete(pdfKey(user.id, id)).catch(() => {});
       throw e;
@@ -387,7 +394,16 @@ documentRoutes.post("/:id/pages", async (c) => {
   const embed = depsOf(c).embedder;
   if (!embed) return deny(c, 503, "ai_unavailable", "Indexing is unavailable right now");
 
-  const chunks = clean.flatMap((p) => chunkPage(p.page, p.text));
+  // The part of the paper each passage is from, by rules; a page that begins before a heading continues the section the earlier pages ended in.
+  clean.sort((a, b) => a.page - b.page);
+  const before = await c.env.DB.prepare("SELECT section FROM doc_chunks WHERE doc_id = ?1 AND page < ?2 AND section IS NOT NULL ORDER BY idx DESC LIMIT 1").bind(row.id, clean[0]!.page).first<{ section: string }>();
+  let carry: SectionKind | null = (SECTION_KINDS as readonly string[]).includes(before?.section ?? "") ? (before!.section as SectionKind) : null;
+  const chunks = clean.flatMap((p) =>
+    chunkPage(p.page, p.text).map((ch) => {
+      carry = sectionOf(ch.text, carry);
+      return { ...ch, section: carry };
+    }),
+  );
   let vectors: number[][] = [];
   if (chunks.length > 0) {
     try {
@@ -400,16 +416,16 @@ documentRoutes.post("/:id/pages", async (c) => {
 
   const db = c.env.DB;
   const pageNumbers = clean.map((p) => p.page);
-  // Multi-row INSERTs (19 rows x 5 values = 95 bound values, under D1's limit of 100 per statement) keep the number of queries
+  // Multi-row INSERTs (15 rows x 6 values = 90 bound values, under D1's limit of 100 per statement) keep the number of queries
   // per request small (every query of an invocation counts toward the Workers limit on subrequests).
-  const ROWS = 19;
+  const ROWS = 15;
   const inserts: D1PreparedStatement[] = [];
   for (let i = 0; i < chunks.length; i += ROWS) {
     const part = chunks.slice(i, i + ROWS);
     inserts.push(
       db
-        .prepare(`INSERT INTO doc_chunks (doc_id, idx, page, text, embedding) VALUES ${part.map(() => "(?, ?, ?, ?, ?)").join(",")}`)
-        .bind(...part.flatMap((ch, k) => [row.id, ch.idx, ch.page, ch.text, encodeVec(vectors[i + k]!)])),
+        .prepare(`INSERT INTO doc_chunks (doc_id, idx, page, text, embedding, section) VALUES ${part.map(() => "(?, ?, ?, ?, ?, ?)").join(",")}`)
+        .bind(...part.flatMap((ch, k) => [row.id, ch.idx, ch.page, ch.text, encodeVec(vectors[i + k]!), ch.section])),
     );
   }
   const statements = [
@@ -545,8 +561,8 @@ documentRoutes.post("/:id/ask", async (c) => {
   const complete = modelFor(deps, PROFILES.docsAsk, user.id);
   if (!embed || !complete) return deny(c, 503, "ai_unavailable", "Answering is unavailable right now");
 
-  const rows = await c.env.DB.prepare("SELECT idx, page, text, embedding FROM doc_chunks WHERE doc_id = ?1 ORDER BY idx").bind(row.id).all<{ idx: number; page: number; text: string; embedding: string | null }>();
-  const chunks: StoredChunk[] = rows.results.map((r) => ({ idx: r.idx, page: r.page, text: r.text, embedding: r.embedding ? decodeVec(r.embedding) : null }));
+  const rows = await c.env.DB.prepare("SELECT idx, page, text, embedding, section FROM doc_chunks WHERE doc_id = ?1 ORDER BY idx").bind(row.id).all<{ idx: number; page: number; text: string; embedding: string | null; section: string | null }>();
+  const chunks: StoredChunk[] = rows.results.map((r) => ({ idx: r.idx, page: r.page, text: r.text, embedding: r.embedding ? decodeVec(r.embedding) : null, kind: (SECTION_KINDS as readonly string[]).includes(r.section ?? "") ? (r.section as SectionKind) : null }));
 
   // the Paper Reader's Explain and Critique (docs/design/paper-reader.md, 9.3 and 23): never kept in the paper's question history, whoever asks
   if (mode === "explain" || mode === "critique") return agentAnswer(c, { mode, question, body, row, user: user.id, chunks, embed, complete });

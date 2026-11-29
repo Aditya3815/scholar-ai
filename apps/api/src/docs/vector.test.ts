@@ -53,3 +53,20 @@ describe("rank", () => {
     expect(rank("what are the limitations", [1, 2, 3, 4], chunks, 1)[0]!.text).toMatch(/Limitations/);
   });
 });
+
+describe("rank and the reference list", () => {
+  const chunks = [
+    { text: "Dropout was applied with rate 0.5 in every layer of the network.", kind: "methods" as const },
+    { text: "Srivastava N. Dropout a simple way to prevent neural networks from overfitting. JMLR 2014 dropout dropout rate", kind: "references" as const },
+  ];
+  it("holds a reference-list passage back when the question is not about references", () => {
+    const top = rank("What dropout rate was used?", null, chunks, 2);
+    expect(top[0]!.kind).toBe("methods");
+    expect(top[1]!.score).toBeLessThan(top[0]!.score);
+  });
+  it("does not hold it back when the question is about the references", () => {
+    const asked = rank("Which references discuss dropout rate?", null, chunks, 2).find((c) => c.kind === "references")!;
+    const same = rank("Which references discuss dropout rate?", null, [{ ...chunks[1]!, kind: "methods" as const }], 1)[0]!;
+    expect(asked.score).toBeCloseTo(same.score, 10);
+  });
+});

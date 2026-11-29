@@ -30,7 +30,7 @@ const UPLOAD_RETRY: RetryPolicy = { tries: 3, delayMs: (attempt) => 900 * attemp
 const INDEX_RETRY: RetryPolicy = { tries: 2, delayMs: () => 900, again: (e) => !(e instanceof ApiError && e.status < 500 && e.status !== 429) };
 
 /** POST the file with upload progress (fetch cannot report it). */
-function uploadFile(file: File, idempotencyKey: string, onProgress: (f: number) => void): Promise<DocumentInfo> {
+function uploadFile(file: File, idempotencyKey: string, onProgress: (f: number) => void): Promise<{ doc: DocumentInfo; duplicate: boolean }> {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
     x.open("POST", DOCS);
@@ -41,11 +41,11 @@ function uploadFile(file: File, idempotencyKey: string, onProgress: (f: number) 
     x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     x.onerror = () => reject(new TypeError("network"));
     x.onload = () => {
-      let body: { document?: DocumentInfo } | null = null;
+      let body: { document?: DocumentInfo; duplicate?: boolean } | null = null;
       try {
         body = JSON.parse(x.responseText);
       } catch { /* non-JSON error page */ }
-      if (x.status === 201 && body?.document) resolve(body.document);
+      if ((x.status === 201 || x.status === 200) && body?.document) resolve({ doc: body.document, duplicate: body.duplicate === true });
       else reject(problemError(x.status, body, `The upload failed (${x.status})`));
     };
     x.send(file);
@@ -189,8 +189,17 @@ export async function upload(key: string, file: File): Promise<void> {
     patchJob(key, { step: "uploading", progress: 0, detail: `Uploading ${mb(file.size)}`, scanned });
     // A lost connection, or a first try the server is still finishing, is tried again with the same key (at most three tries): the server stores the paper once.
     const idem = newIdempotencyKey();
-    const doc = await retry(UPLOAD_RETRY, () => uploadFile(file, idem, (f) => patchJob(key, { progress: f })), () => patchJob(key, { progress: 0, detail: "The connection was lost. Trying again" }));
+    const { doc, duplicate } = await retry(UPLOAD_RETRY, () => uploadFile(file, idem, (f) => patchJob(key, { progress: f })), () => patchJob(key, { progress: 0, detail: "The connection was lost. Trying again" }));
     patchJob(key, { docId: doc.id });
+    // The same file is already in the library and is ready: nothing is stored or read again. (One that did not finish is read again below, into the same paper.)
+    if (duplicate && doc.status === "ready") {
+      void pdf.loadingTask.destroy();
+      retained.delete(key);
+      patchJob(key, { step: "done", progress: 1, detail: "Already in your library", docId: doc.id });
+      window.setTimeout(() => dismissJob(key), 2400);
+      void loadDocs();
+      return;
+    }
     if (cover) await api(`${DOCS}/${doc.id}/cover`, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: cover }).catch(() => {});
 
     if (scanned) {
