@@ -31,6 +31,16 @@ export type GatewayDeps = {
   config: GatewayConfig;
 };
 
+/**
+ * A model that its provider has retired (Workers AI: HTTP 410, code 5028, "was deprecated on ...") fails the same way for every request, so it is not asked again for a while: the next model is asked at
+ * once and the log says so once, by name (Qwen3 30B was retired on 20 Nov 2026 and cost every message one failed call before anyone saw it). The memory is the isolate's own; a new isolate asks once more.
+ */
+const RETIRED_FOR_MS = 30 * 60_000;
+const retired = new Map<string, number>();
+export const looksRetired = (message: string): boolean => /\b5028\b|\bdeprecated\b|\bretired\b|\b410\b|model .*(not found|no longer)/i.test(message);
+export const retiredModels = (now = Date.now()): string[] => [...retired].filter(([, at]) => now - at < RETIRED_FOR_MS).map(([m]) => m);
+export const forgetRetired = (): void => retired.clear();
+
 export class AllProvidersFailedError extends Error {
   constructor(public attempts: Attempt[]) {
     super(`all providers failed: ${attempts.map((a) => `${a.provider}/${a.model}: ${a.error}`).join(" | ")}`);
@@ -83,7 +93,8 @@ export function createGateway(deps: GatewayDeps) {
 
     // 4. Fallback chain.
     const attempts: Attempt[] = [];
-    for (const { ref, provider } of chain) {
+    const live = chain.filter(({ ref }) => !((retired.get(`${ref.provider}/${ref.model}`) ?? 0) > Date.now() - RETIRED_FOR_MS));
+    for (const { ref, provider } of live.length > 0 ? live : chain) {
       assertAllowed(provider, req.sensitivity); // defence in depth: re-checked immediately before the call
       const t0 = Date.now();
       // Once any text has reached the caller we cannot quietly switch to another provider (the reader already saw a partial answer).
@@ -147,6 +158,10 @@ export function createGateway(deps: GatewayDeps) {
       } catch (e) {
         if (e instanceof PolicyError) throw e; // never swallow a policy violation by moving on
         attempts.push({ provider: ref.provider, model: ref.model, ok: false, ms: Date.now() - t0, error: errMsg(e) });
+        if (looksRetired(errMsg(e)) && !retired.has(`${ref.provider}/${ref.model}`)) {
+          retired.set(`${ref.provider}/${ref.model}`, Date.now());
+          console.error(JSON.stringify({ level: "error", msg: "llm_model_retired", provider: ref.provider, model: ref.model, task: req.task }));
+        }
         if (started) break; // partial output was already delivered: report the failure instead of starting over elsewhere
       }
     }
