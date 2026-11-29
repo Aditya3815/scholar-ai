@@ -13,3 +13,4 @@
 .think-label { color: var(--muted); }
 .think-lines .link-btn { margin-left: 0.25rem; }
 .think-lines[hidden] { display: none; }
+.think-lines .think-hold { list-style: none; visibility: hidden; }

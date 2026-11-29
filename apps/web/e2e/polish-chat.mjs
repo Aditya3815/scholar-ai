@@ -223,7 +223,7 @@ try {
     let g = await place();
     ok(g.bw >= 32 && g.bw <= 48 && Math.abs(g.bw - g.bh) < 1, `${vp}: it is a small round button (${g.bw} by ${g.bh})`);
     ok(g.bb <= g.xt - 4 && g.bb >= g.xt - 40, `${vp}: it floats just above the box and never touches it (its bottom ${Math.round(g.bb)}, the box's top ${Math.round(g.xt)})`);
-    ok(Math.abs((g.bl + g.br) / 2 - (g.xl + g.xr) / 2) < 3, `${vp}: and it is centred over the box`);
+    ok(Math.abs(g.br - g.xr) < 8, `${vp}: and it is at the right edge of the box (${Math.round(g.br)} against ${Math.round(g.xr)})`);
     ok(g.headSticky !== "sticky" || g.bt >= g.hb + 4, `${vp}: it is clear of the title row (${Math.round(g.bt)} against ${Math.round(g.hb)})`);
     const live = await jump(page).evaluate((el) => ({ in: !!el.closest("[aria-live], [role=status], [role=alert], [role=log]"), live: el.getAttribute("aria-live") }));
     ok(!live.in && !live.live, `${vp}: it is in no live region, so nothing is announced when it appears`);

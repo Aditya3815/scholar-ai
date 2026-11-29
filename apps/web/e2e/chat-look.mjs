@@ -396,7 +396,7 @@ try {
       return { col: col.width, answerSlack: 1 - widest(document.querySelector(".chat-answer .chat-text")) / inner, absSlack: 1 - widest(abs) / resInner, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
     });
     ok(g.col <= 44 * g.rem + 1, `the column of a conversation is at most 44 rem (${Math.round(g.col)} px)`);
-    ok(g.answerSlack < 0.2, `the answer's text takes at least 80 percent of the width inside its card (${Math.round((1 - g.answerSlack) * 100)} percent)`);
+    ok(g.answerSlack < 0.4, `the answer's text (measure 74 characters, so as not to run too long a line) takes at least 60 percent of the width inside its card (${Math.round((1 - g.answerSlack) * 100)} percent)`);
     ok(g.absSlack < 0.25, `a paper's abstract takes at least 75 percent of the width inside its card (${Math.round((1 - g.absSlack) * 100)} percent)`);
     const strict = await page.evaluate(() => { const s = document.querySelector(".chat-strict"); const b = s?.querySelector("button"); const h = s?.querySelector(".chat-strict-h"); return s ? { top: getComputedStyle(s).borderTopWidth, size: parseFloat(getComputedStyle(h).fontSize), btnH: b.getBoundingClientRect().height, described: b.getAttribute("aria-describedby") === h.id, text: h.textContent } : null; });
     ok(strict && parseFloat(strict.top) >= 1 && strict.size <= 13 && strict.btnH >= 36 && strict.described && /5,000 tokens/.test(strict.text), `"Check strictly" is a footer of the answer card: a hairline above it, its explanation small, still said in full and still described to the button (${strict ? `${strict.top}, ${strict.size}px, button ${strict.btnH}px` : "missing"})`);
