@@ -142,6 +142,14 @@ try {
   ok((await card.locator(".dc-title").innerText()) === "glaucoma screening", "the paper appears with a title taken from the file name");
   ok(await until(async () => card.locator(".dc-cover img[data-loaded=true]").count().then((n) => n === 1)), "its first page is shown as the cover");
   ok(/3 pages/.test(await card.locator(".dc-meta").innerText()), "the page count is shown");
+  // The same file again is not stored twice: the first paper is kept and the job says so.
+  const dupBefore = await page.locator(".dc").count();
+  await input.setInputFiles({ name: "glaucoma_screening_copy.pdf", mimeType: "application/pdf", buffer: pdf });
+  await page.locator('.job[data-state="done"]').first().waitFor({ timeout: 40000 });
+  ok(/Already in your library/.test(await page.locator(".job-detail").first().innerText()), "the same PDF a second time is recognised and not stored again");
+  await page.waitForTimeout(800);
+  ok((await page.locator(".dc").count()) === dupBefore, "the library still holds one copy of it");
+  await page.locator(".job").first().waitFor({ state: "detached", timeout: 10000 });
   await shot("56-papers-list");
   await axe("papers, list");
   await setTheme("Dark"); await shot("57-papers-list-dark"); await axe("papers, list, dark"); await setTheme("Light");

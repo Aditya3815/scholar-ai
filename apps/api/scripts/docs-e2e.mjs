@@ -65,18 +65,26 @@ try {
     ok(d1.id === d2.id && (await (await I.api("/api/v1/documents")).json()).items.length === 1, "and only one paper exists (a lost reply followed by a retry stores nothing twice)");
     ok((await upload(I, pdf, { key, name: "another_file.pdf" })).status === 422, "the same key with a different file is refused (422)");
     ok((await upload(I, pdf, { key: "short" })).status === 400, "a key that is not acceptable is refused (400)");
-    const noKey = await upload(I, pdf);
+    const variant = (n) => Buffer.concat([pdf, Buffer.from(`\n% copy ${n}\n`)]); // another file: the same bytes twice would be one paper (below)
+    const noKey = await upload(I, variant(2));
     ok(noKey.status === 201 && (await (await I.api("/api/v1/documents")).json()).items.length === 2, "without a key an upload works as before (and a second paper is a second paper)");
     const bad = await upload(I, Buffer.from("not a pdf at all"), { key: "22222222-3333-4444-8555-666666666666" });
-    const bad2 = await upload(I, pdf, { key: "22222222-3333-4444-8555-666666666666" });
+    const bad2 = await upload(I, variant(3), { key: "22222222-3333-4444-8555-666666666666" });
     ok(bad.status === 415 && bad2.status === 201, "an error is not kept: after a refused file the same key can be used for a good one");
     const other = await login("doc-idem-2", "idem2@example.com", "Ivan Other");
     await other.ack();
     const theirs = await upload(other, pdf, { key });
     ok(theirs.status === 201 && theirs.headers.get("idempotent-replayed") === null, "another person using the same key is a different request");
-    const both = await Promise.all([upload(I, pdf, { key: "33333333-4444-4555-8666-777777777777" }), upload(I, pdf, { key: "33333333-4444-4555-8666-777777777777" })]);
+    const both = await Promise.all([upload(I, variant(4), { key: "33333333-4444-4555-8666-777777777777" }), upload(I, variant(4), { key: "33333333-4444-4555-8666-777777777777" })]);
     const codes = both.map((r) => r.status).sort();
     ok((codes[0] === 201 && (codes[1] === 201 || codes[1] === 409)) && (await (await I.api("/api/v1/documents")).json()).items.length === 4, `two uploads at the same moment with one key store one paper (${codes.join(" and ")})`);
+    // the same file again (no key, a new key) is kept once: the first paper comes back, nothing new is stored
+    const dup = await upload(I, variant(2));
+    const dupBody = await dup.json();
+    ok(dup.status === 200 && dupBody.duplicate === true && dupBody.document.id === (await noKey.clone().json()).document.id, "the same file uploaded again returns the first paper (200, duplicate)");
+    ok((await (await I.api("/api/v1/documents")).json()).items.length === 4, "and the library still holds four papers");
+    const mine = await upload(other, variant(2));
+    ok(mine.status === 201, "another person uploading the same file gets their own paper (no matching across people)");
   }
 
   console.log("asking before the paper is indexed");

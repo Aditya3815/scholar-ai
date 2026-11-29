@@ -1,11 +1,11 @@
-import { MARK, hasMark, findRun, words, type Answer, type AskStreamEvent, type Citation, type ProblemType } from "@scholar/shared";
+import { MARK, hasMark, findRun, words, type SectionKind, type Answer, type AskStreamEvent, type Citation, type ProblemType } from "@scholar/shared";
 import { AnswerFieldStreamer } from "./stream-json";
 import type { Embedder } from "../platform/llm/embedder";
 import { rank } from "./vector";
 import { problemFor } from "../platform/llm/failure";
 
 /** `section` is set for a paper read from XML, which has no pages (`page` is then the number of the section): "Methods > Participants". */
-export type StoredChunk = { idx: number; page: number; text: string; embedding: Float32Array | null; section?: string };
+export type StoredChunk = { idx: number; page: number; text: string; embedding: Float32Array | null; section?: string; /** The part of the paper it is from, by rules (shared sections.ts). */ kind?: SectionKind | null };
 
 /** The language model, injected (the model port, platform/llm/port.ts; re-exported here for the tests that name it here, until the tests pass of the untangle). */
 export type { Complete, StreamComplete } from "../platform/llm/port";
