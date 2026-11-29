@@ -37,6 +37,7 @@ import {
   type DocNote,
   type NoteColor,
   MAX_PAGES_PER_BATCH,
+  MAX_CHUNKS_PER_DOC,
   MAX_QUESTION_CHARS,
   MAX_TOTAL_DOC_BYTES,
   type Answer,
@@ -398,12 +399,16 @@ documentRoutes.post("/:id/pages", async (c) => {
   clean.sort((a, b) => a.page - b.page);
   const before = await c.env.DB.prepare("SELECT section FROM doc_chunks WHERE doc_id = ?1 AND page < ?2 AND section IS NOT NULL ORDER BY idx DESC LIMIT 1").bind(row.id, clean[0]!.page).first<{ section: string }>();
   let carry: SectionKind | null = (SECTION_KINDS as readonly string[]).includes(before?.section ?? "") ? (before!.section as SectionKind) : null;
-  const chunks = clean.flatMap((p) =>
+  // What the paper already holds from other pages counts against the limit; passages past it are not kept (the paper is still ready, with its first part).
+  const kept = (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM doc_chunks WHERE doc_id = ?1 AND page NOT IN (${clean.map((_, i) => `?${i + 2}`).join(",")})`).bind(row.id, ...clean.map((p) => p.page)).first<{ n: number }>())?.n ?? 0;
+  const room = Math.max(0, MAX_CHUNKS_PER_DOC - kept);
+  const all = clean.flatMap((p) =>
     chunkPage(p.page, p.text).map((ch) => {
       carry = sectionOf(ch.text, carry);
       return { ...ch, section: carry };
     }),
   );
+  const chunks = all.slice(0, room);
   let vectors: number[][] = [];
   if (chunks.length > 0) {
     try {
@@ -434,7 +439,7 @@ documentRoutes.post("/:id/pages", async (c) => {
     db.prepare("UPDATE documents SET status = 'indexing', error = NULL, updated_at = datetime('now') WHERE id = ?1").bind(row.id),
   ];
   await db.batch(statements);
-  return c.json({ ok: true, chunks: chunks.length });
+  return c.json({ ok: true, chunks: chunks.length, ...(chunks.length < all.length ? { capped: true } : {}) });
 });
 
 documentRoutes.post("/:id/finish", async (c) => {

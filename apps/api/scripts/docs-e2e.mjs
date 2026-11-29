@@ -103,6 +103,20 @@ try {
   ok(r.ok, "page 3 indexed in a second batch");
   const again = await (await A.api(`${P}/pages`, { method: "POST", body: { pages: pages(SAMPLE_PAPER.slice(0, 1)) } })).json();
   ok(again.ok, "re-sending a page replaces its chunks (idempotent)");
+
+  console.log("a very long paper is kept up to the passage limit");
+  {
+    const L = await login("doc-long", "long@example.com", "Lena Long");
+    await L.ack();
+    const longDoc = (await (await upload(L, Buffer.concat([pdf, Buffer.from("\n% a long one\n")]))).json()).document;
+    const text = (n) => Array.from({ length: 230 }, (_, i) => `Sentence ${n}-${i} of the long book is about topic ${n * 1000 + i}.`).join(" ");
+    const batch = (b) => ({ pages: Array.from({ length: 10 }, (_, i) => ({ page: b * 10 + i + 1, text: text(b * 10 + i) })) });
+    let last;
+    for (let b = 0; b < 12; b++) last = await (await L.api(`/api/v1/documents/${longDoc.id}/pages`, { method: "POST", body: batch(b) })).json();
+    ok(last.ok && last.capped === true, `the batch that goes past the limit is cut and says so (${last.chunks} kept)`);
+    const done = (await (await L.api(`/api/v1/documents/${longDoc.id}/finish`, { method: "POST", body: { pages: 120 } })).json()).document;
+    ok(done.status === "ready" && done.chunkCount === 1600, `the paper is ready with exactly the limit of passages (${done.chunkCount})`);
+  }
   const fin = (await (await A.api(`${P}/finish`, { method: "POST", body: { pages: 3 } })).json()).document;
   ok(fin.status === "ready" && fin.pages === 3 && fin.chunkCount >= 3, `finished: ready, 3 pages, ${fin.chunkCount} chunks`);
 

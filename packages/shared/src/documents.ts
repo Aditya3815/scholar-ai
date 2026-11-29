@@ -12,6 +12,8 @@ export const MAX_QUESTION_CHARS = 600;
 /** One page-batch request: bounded so a request stays inside the Worker's CPU and subrequest limits. */
 export const MAX_PAGES_PER_BATCH = 10;
 export const MAX_CHARS_PER_BATCH = 150_000;
+/** Passages kept for one paper (about 1,000 characters each: a 500-page book is cut here), so one PDF cannot take a whole library's share of the database and of the embedding allowance. */
+export const MAX_CHUNKS_PER_DOC = 1600;
 
 export type DocStatus = "uploaded" | "indexing" | "ready" | "failed";
 
