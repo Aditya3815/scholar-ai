@@ -759,6 +759,16 @@
   "chunked": "400 invalid_paper: That paper cannot be found by its DOI or arXiv number [no-store]",
   "bucket": "ASK_LIMITER"
  },
+ "POST /api/v1/papers/compare": {
+  "cross": "403 forbidden: Cross-origin request blocked [no-store]",
+  "crossDev": "403 forbidden: Cross-origin request blocked [no-store]",
+  "anon": "401 unauthorized: Sign in to compare papers [no-store]",
+  "noAck": "400 invalid_papers: Pick 2 to 4 papers to compare [no-store]",
+  "notOwned": "400 invalid_papers: Pick 2 to 4 papers to compare [no-store]",
+  "big": "400 invalid_papers: Pick 2 to 4 papers to compare [no-store]",
+  "chunked": "400 invalid_papers: Pick 2 to 4 papers to compare [no-store]",
+  "bucket": "ASK_LIMITER"
+ },
  "POST /api/v1/references/verify": {
   "cross": "403 forbidden: Cross-origin request blocked",
   "crossDev": "403 forbidden: Cross-origin request blocked",

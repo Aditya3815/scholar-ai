@@ -40,6 +40,7 @@ export const PROBLEM_TYPES = [
   "invalid_page",
   "invalid_pages",
   "invalid_paper",
+  "invalid_papers",
   "invalid_plan",
   "invalid_progress",
   "invalid_question",
