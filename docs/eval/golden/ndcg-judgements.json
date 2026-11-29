@@ -1,0 +1,625 @@
+{
+ "about": "Graded relevance (0 not about it, 1 marginal, 2 relevant, 3 highly relevant) of the papers in the top 10 of the word order or the meaning order, for 30 queries of queries.json, 30 Nov 2026. Judged by Claude (an AI) from titles and abstract starts, WITHOUT knowing which order a paper came from; not by a person: spot-check before trusting it for a decision. `pool` = paper ids; `grades` = one digit per pool entry; `words`/`meaning` = pool indexes in each order. Compute with `node docs/eval/golden/ndcg.mjs`.",
+ "queries": {
+  "q041": {
+   "q": "effect of intermittent fasting on type 2 diabetes",
+   "pool": [
+    "doi:10.4093/dmj.2022.0038",
+    "doi:10.1111/jdi.14186",
+    "doi:10.1186/s13098-023-01234-3",
+    "doi:10.17925/ee.2023.19.1.25",
+    "doi:10.20960/nh.06079",
+    "doi:10.5603/dk.a2021.0016",
+    "doi:10.53365/nrfhh.4310",
+    "doi:10.1111/dom.14080",
+    "doi:10.2174/0115734021351456250326051146",
+    "doi:10.3389/fnut.2024.1325894",
+    "t:effect of intermittent fasting in patients with type 2 diabetes|2019",
+    "doi:10.1016/j.metabol.2024.155813",
+    "doi:10.53350/pjmhs221674"
+   ],
+   "grades": "2333231233323",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,10,3,1,2,11,5,12,8,9",
+   "group": "topical_en"
+  },
+  "q044": {
+   "q": "lithium ion battery degradation mechanisms",
+   "pool": [
+    "doi:10.31399/asm.cp.istfa2012p0239",
+    "doi:10.1016/j.jpowsour.2019.227575",
+    "doi:10.1039/d1cp00359c",
+    "doi:10.1039/d2cp00417h",
+    "doi:10.1016/j.electacta.2021.139133",
+    "doi:10.1007/s42154-025-00379-3",
+    "doi:10.1038/s41467-025-57968-3",
+    "doi:10.3390/ma6041310",
+    "doi:10.3390/en17143372",
+    "doi:10.1016/j.jtte.2023.06.001",
+    "doi:10.1021/acsami.0c22235"
+   ],
+   "grades": "33212322322",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,7,3,8,4,2,6,9,10",
+   "group": "topical_en"
+  },
+  "q046": {
+   "q": "retrieval augmented generation for question answering",
+   "pool": [
+    "doi:10.1007/s10489-025-06885-5",
+    "doi:10.1016/j.ijnss.2025.10.005",
+    "doi:10.56025/ijaresm.2026.140426414",
+    "doi:10.1145/3627673.3679800",
+    "doi:10.48550/arxiv.2406.07348",
+    "t:evaluating retrieval augmented generation for question answering with large language models|2024",
+    "t:retrieval augmented generation for question answering systems|2026",
+    "doi:10.52202/085713-4976",
+    "doi:10.63317/4c7u52x7u2tx",
+    "doi:10.64388/irev9i11-1717257"
+   ],
+   "grades": "3233333323",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "1,2,3,9,6,5,7,8,4,0",
+   "group": "topical_en"
+  },
+  "q051": {
+   "q": "CRISPR off-target effects detection",
+   "pool": [
+    "doi:10.1016/j.celrep.2020.107689",
+    "doi:10.54254/2753-8818/2026.35705",
+    "doi:10.3390/cells9071608",
+    "doi:10.1080/14737159.2025.2581677",
+    "doi:10.54097/hset.v45i.7444",
+    "doi:10.1016/j.cellsig.2020.109577",
+    "doi:10.1101/gr.162339.113",
+    "doi:10.56042/ijbb.v62i8.15918",
+    "doi:10.1186/s13073-020-00809-3",
+    "doi:10.1016/s2055-6640(20)31410-2",
+    "doi:10.1038/nmeth.3301",
+    "doi:10.1007/978-1-0716-2651-1_26"
+   ],
+   "grades": "133322331333",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,10,9,5,3,4,7,2,11",
+   "group": "topical_en"
+  },
+  "q055": {
+   "q": "perovskite solar cell stability",
+   "pool": [
+    "doi:10.1038/s41467-022-35400-4",
+    "doi:10.1016/j.mattod.2018.12.017",
+    "doi:10.1038/s41560-024-01579-7",
+    "doi:10.1002/adfm.201808843",
+    "doi:10.1002/aenm.201803140",
+    "doi:10.1016/j.solener.2020.12.065",
+    "doi:10.3390/en16134951",
+    "doi:10.3389/fenrg.2023.1118654",
+    "doi:10.1021/acs.nanolett.8b03685",
+    "doi:10.1109/pvsc43889.2021.9518885",
+    "doi:10.1016/j.solener.2021.03.005"
+   ],
+   "grades": "32233232233",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,3,5,2,7,10,9,4,6",
+   "group": "topical_en"
+  },
+  "q061": {
+   "q": "speech emotion recognition deep learning",
+   "pool": [
+    "doi:10.3390/s21041249",
+    "doi:10.3390/e25101440",
+    "doi:10.21437/interspeech.2017-200",
+    "doi:10.21437/interspeech.2014-57",
+    "doi:10.1016/j.procs.2020.08.027",
+    "doi:10.1016/j.specom.2020.12.009",
+    "doi:10.1016/b978-0-12-822133-4.00009-8",
+    "doi:10.1016/j.neunet.2017.02.013",
+    "doi:10.1063/5.0327490",
+    "doi:10.5220/0014521700005061",
+    "doi:10.5220/0014846400004938"
+   ],
+   "grades": "32333233233",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,3,5,2,4,6,1,7,10,9",
+   "group": "topical_en"
+  },
+  "q065": {
+   "q": "semantic segmentation of satellite images",
+   "pool": [
+    "doi:10.5220/0007469600002108",
+    "doi:10.1109/tensymp54529.2022.9864504",
+    "doi:10.1007/s13369-022-06734-4",
+    "doi:10.3390/s24206539",
+    "doi:10.1016/j.rsase.2024.101176",
+    "doi:10.35940/ijitee.h9186.0610821",
+    "doi:10.1051/e3sconf/202458703006",
+    "doi:10.3390/rs13142723",
+    "doi:10.1016/j.isprsjprs.2024.07.028",
+    "doi:10.1109/jurse.2019.8809060"
+   ],
+   "grades": "3332233332",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "2,1,4,0,8,3,7,5,6,9",
+   "group": "topical_en"
+  },
+  "q072": {
+   "q": "autism early screening tools",
+   "pool": [
+    "doi:10.1186/s12875-022-01645-7",
+    "doi:10.3724/sp.j.1042.2022.00738",
+    "doi:10.18203/2320-6012.ijrms20161252",
+    "doi:10.5005/pmj-11059-03_02_06",
+    "doi:10.70749/ijbr.v3i7.2649",
+    "doi:10.1177/13623613211012526",
+    "doi:10.17511/ijpr.2017.i11.09",
+    "doi:10.3390/diagnostics16152376",
+    "doi:10.1108/aia-03-2015-0001",
+    "doi:10.1145/3313831.3376164"
+   ],
+   "grades": "3322222232",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,4,3,5,2,6,7,9,8",
+   "group": "topical_en"
+  },
+  "q077": {
+   "q": "knowledge distillation for model compression",
+   "pool": [
+    "doi:10.5281/zenodo.21737108",
+    "doi:10.1109/icpr48806.2021.9413016",
+    "doi:10.1109/wacv61041.2025.00875",
+    "doi:10.18653/v1/d19-1441",
+    "doi:10.21437/interspeech.2021-248",
+    "doi:10.1007/978-3-031-96196-0_12",
+    "doi:10.1109/icassp.2019.8683171",
+    "doi:10.48550/arxiv.2012.02911",
+    "doi:10.3390/drones9030209",
+    "doi:10.18653/v1/2025.iwslt-1.40",
+    "doi:10.1109/icsp51882.2021.9408881",
+    "doi:10.1016/j.est.2025.118275",
+    "doi:10.1109/access.2022.3197608",
+    "doi:10.1145/3659154.3659162"
+   ],
+   "grades": "32322223113132",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,5,1,3,7,10,2,11,12,13",
+   "group": "topical_en"
+  },
+  "q079": {
+   "q": "social media and adolescent mental health",
+   "pool": [
+    "doi:10.1007/s40124-023-00298-z",
+    "doi:10.1080/09638237.2020.1714007",
+    "doi:10.1177/1942602x221079758",
+    "doi:10.65035/4jxw7d94",
+    "doi:10.7759/cureus.103089",
+    "doi:10.5742/mewfm.2024.95257719",
+    "doi:10.1016/j.copsyc.2021.08.017",
+    "doi:10.1186/s13034-025-00951-z",
+    "doi:10.1016/j.jadohealth.2024.05.002",
+    "doi:10.5772/intechopen.1003060",
+    "doi:10.5772/intechopen.88569",
+    "doi:10.31274/cc-20250502-117"
+   ],
+   "grades": "333231332222",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,2,4,3,8,10,6,9,11",
+   "group": "topical_en"
+  },
+  "q081": {
+   "q": "diabetes mein yoga ke fayde par research",
+   "pool": [
+    "doi:10.56975/tijer.v12i5.158228",
+    "doi:10.56975/ijcrt.v13i4.282318",
+    "doi:10.56975/ijcrt.v14i3.304433",
+    "doi:10.56975/jaafr.v4i3.505357",
+    "doi:10.54302/mausam.v44i4.3948",
+    "doi:10.54302/mausam.v51i3.1787",
+    "doi:10.56975/ijnrd.v11i1.312044",
+    "doi:10.56975/jetir.v12i9.585185",
+    "doi:10.31305/rrijm.2021.v06.i08.002",
+    "doi:10.56975/ijcrt.v14i1.300860",
+    "doi:10.31305/rrijm.2020.v05.i09.011"
+   ],
+   "grades": "10000000000",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,3,4,2,6,7,10,9,5",
+   "group": "hinglish"
+  },
+  "q084": {
+   "q": "mobile se TB ki screening kaise hoti hai",
+   "pool": [
+    "doi:10.1109/hoti51249.2020.00007",
+    "doi:10.1016/j.tube.2013.12.001",
+    "doi:10.1136/bmjhci-2024-101179",
+    "doi:10.1525/luminos.53.5",
+    "doi:10.35948/2532-9006/2021.14652",
+    "doi:10.1007/s10311-007-0130-1",
+    "doi:10.54302/mausam.v32i4.5857",
+    "doi:10.1055/b-0034-61119",
+    "doi:10.58213/pqwtrc14",
+    "doi:10.1016/j.ijid.2010.02.2158",
+    "doi:10.2165/00151234-201005950-00032",
+    "doi:10.1109/mwc.2008.4492976"
+   ],
+   "grades": "013000000220",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "1,2,0,9,3,10,7,11,5,6",
+   "group": "hinglish"
+  },
+  "q086": {
+   "q": "dengue ke liye early warning system",
+   "pool": [
+    "doi:10.1101/2025.03.07.25323522",
+    "doi:10.47191/ijcsrr/v9-i6-07",
+    "doi:10.1002/met.70018",
+    "doi:10.1002/hsr2.70726",
+    "doi:10.1136/bmjopen-2025-106182",
+    "doi:10.1016/j.lana.2025.101165",
+    "doi:10.3233/shti231091",
+    "doi:10.1016/j.actatropica.2025.107765",
+    "doi:10.2147/rmhp.s470237",
+    "doi:10.1109/bracis.2016.019",
+    "doi:10.1289/isee.2020.virtual.o-os-103"
+   ],
+   "grades": "13032333333",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "1,0,9,3,2,7,5,10,6,8",
+   "group": "hinglish"
+  },
+  "q091": {
+   "q": "mental health apps ki effectiveness",
+   "pool": [
+    "doi:10.2196/32199",
+    "doi:10.1371/journal.pone.0319983",
+    "doi:10.1002/mhw.33374",
+    "doi:10.37307/j.2196-9817.2025.02.06",
+    "doi:10.67228/3071561x/ijirht-2023pi8l6y",
+    "doi:10.21037/mhealth.2018.03.02",
+    "doi:10.1080/18387357.2024.2388680",
+    "doi:10.1016/b978-0-323-99271-8.00013-9",
+    "doi:10.2196/74272",
+    "doi:10.1007/s44192-026-00527-z",
+    "doi:10.3389/fdgth.2026.1698145"
+   ],
+   "grades": "33013321211",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "1,0,2,4,5,3,6,9,7,10",
+   "group": "hinglish"
+  },
+  "q094": {
+   "q": "heart disease prediction ke liye ML models",
+   "pool": [
+    "doi:10.1109/iccmso61761.2024.00042",
+    "doi:10.1109/icimia67127.2025.11200983",
+    "doi:10.1109/gcon65540.2025.11173386",
+    "doi:10.1109/iicccs61609.2024.10763847",
+    "doi:10.1109/ecce64574.2025.11013804",
+    "doi:10.1109/icscds65426.2025.11166866",
+    "doi:10.64388/irev9i5-1712323",
+    "doi:10.12732/ijam.v38i12s.1380",
+    "doi:10.5220/0012800700003885",
+    "doi:10.5220/0013296800004558",
+    "doi:10.14445/23488387/ijcse-v7i6p105",
+    "doi:10.1109/icc-robins60238.2024.10533975"
+   ],
+   "grades": "333333323333",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,3,4,6,2,10,5,11,9",
+   "group": "hinglish"
+  },
+  "q097": {
+   "q": "fake news detection Hindi mein",
+   "pool": [
+    "doi:10.1016/j.engappai.2022.105731",
+    "doi:10.1016/j.gltp.2022.03.014",
+    "doi:10.1016/j.procs.2025.03.316",
+    "doi:10.1109/siscon66686.2025.11409014",
+    "doi:10.1109/netcrypt65877.2025.11102610",
+    "doi:10.1109/icccnt56998.2023.10307443",
+    "doi:10.1002/itl2.523",
+    "doi:10.1007/s10791-026-10157-2",
+    "doi:10.1109/iccpct65132.2025.11176688",
+    "doi:10.1109/conit69683.2026.11620712",
+    "doi:10.1109/tensymp54529.2022.9864378"
+   ],
+   "grades": "33333333223",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "1,0,2,6,10,5,4,3,7,9",
+   "group": "hinglish"
+  },
+  "q100": {
+   "q": "edge devices par LLM chalane ke tareeke",
+   "pool": [
+    "doi:10.1016/j.neucom.2024.128791",
+    "doi:10.3390/ai7010015",
+    "doi:10.1109/iccasit66611.2025.11348646",
+    "doi:10.3390/electronics15163579",
+    "doi:10.23919/date64628.2025.10992798",
+    "doi:10.1145/3649329.3658473",
+    "doi:10.1109/ie64880.2025.11130095",
+    "doi:10.1109/dac63849.2025.11133391",
+    "doi:10.1109/iscas66217.2026.11562762",
+    "doi:10.1109/asianhost68425.2025.11370374",
+    "doi:10.1109/2575-8411.2026.00035"
+   ],
+   "grades": "23323323223",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,2,4,1,6,9,7,3,8,10",
+   "group": "hinglish"
+  },
+  "q103": {
+   "q": "rainfall prediction ke liye LSTM",
+   "pool": [
+    "doi:10.3390/atmos10110668",
+    "doi:10.28919/cmbn/7761",
+    "doi:10.61424/jcsit.v2i2.531",
+    "doi:10.70687/ijimatic.v2i1.86",
+    "doi:10.1145/3810280.3810312",
+    "doi:10.1109/iceiec58029.2023.10200962",
+    "doi:10.3390/w16152111",
+    "doi:10.3390/w15091704",
+    "doi:10.1177/1088467x251358152",
+    "doi:10.59467/pj.2025.16.37",
+    "doi:10.1145/3591569.3591618"
+   ],
+   "grades": "33333311103",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "1,0,3,4,2,5,7,6,8,10",
+   "group": "hinglish"
+  },
+  "q106": {
+   "q": "medical images mein transfer learning ka use",
+   "pool": [
+    "doi:10.2196/83236",
+    "doi:10.1038/s41598-021-83503-7",
+    "doi:10.30699/fhi.v13i0.549",
+    "doi:10.2196/75015",
+    "doi:10.1007/s00354-022-00176-0",
+    "doi:10.1016/j.compbiomed.2025.109790",
+    "doi:10.3390/cancers17010121",
+    "doi:10.25881/18110193_2026_3_70",
+    "doi:10.1016/b978-0-12-822000-9.00005-7",
+    "doi:10.1007/s44196-024-00520-w",
+    "doi:10.1177/03000605251318195",
+    "doi:10.1016/j.ijmedinf.2025.106023"
+   ],
+   "grades": "133323333323",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,8,2,1,5,7,6,10,11,3",
+   "group": "hinglish"
+  },
+  "q109": {
+   "q": "neural network pruning ka effect accuracy par",
+   "pool": [
+    "doi:10.1117/12.3025581",
+    "doi:10.1016/j.neunet.2024.106496",
+    "doi:10.48550/arxiv.2206.02976",
+    "doi:10.48550/arxiv.2302.14623",
+    "doi:10.1088/0954-898x/4/4/005",
+    "doi:10.1162/neco_a_01717",
+    "t:an analysis of artificial neural network pruning algorithms in relation to land cover classification accuracy|1998",
+    "doi:10.5220/0012441500003848",
+    "doi:10.1038/s41928-024-01328-4",
+    "doi:10.1109/ies59143.2023.10242577",
+    "doi:10.1109/icip46576.2022.9898051",
+    "doi:10.1109/ijcnn48605.2020.9206861",
+    "t:evaluating neural network pruning techniques on visual transformers|2022",
+    "doi:10.1016/j.neunet.2026.109630"
+   ],
+   "grades": "12321220023122",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,2,1,3,10,6,5,11,12,13",
+   "group": "hinglish"
+  },
+  "q111": {
+   "q": "मधुमेह रोगियों में व्यायाम का प्रभाव",
+   "pool": [
+    "doi:10.29070/zst5tb33",
+    "doi:10.64880/ijeagr.v1i2.21",
+    "doi:10.65403/bhairavi.vol31.004",
+    "doi:10.5281/zenodo.8151581",
+    "doi:10.29070/z6tr5122",
+    "t:आहार और व्यायाम के माध्यम से मधुमेह की रोकथाम वसा प्रोटीन और कार्बोहाइड्रेट की चीनी सामग्री के प्रभाव पर मधुमेह रोकथाम का प्रभाव|2021",
+    "doi:10.55041/ijsrem52854",
+    "doi:10.70558/spijsh.2026.v3.i6.45823",
+    "doi:10.64388/irev9i10-1716644",
+    "doi:10.48175/ijarsct-30940",
+    "doi:10.22445/avsp.v3i01.8622",
+    "doi:10.56975/ijedr.v14i2.308493",
+    "doi:10.29070/gad2wz36"
+   ],
+   "grades": "1103031000121",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,5,2,3,10,11,12,8,4",
+   "group": "hindi"
+  },
+  "q113": {
+   "q": "फसल रोग पहचान के लिए मशीन लर्निंग",
+   "pool": [
+    "doi:10.5281/zenodo.23347698",
+    "doi:10.36948/ijfmr.2025.v07i05.56028",
+    "doi:10.66346/ev.v2i1.2026.6",
+    "doi:10.65785/vijact.v2i1.06",
+    "doi:10.31995/shodhmanthan.2026.v17i02.032",
+    "doi:10.62823/ijemmasss/8.1(i).8654",
+    "doi:10.21921/km.v4i02.9281",
+    "doi:10.29121/granthaalayah.v2.i3se.2014.3673",
+    "doi:10.64880/shikshasamvad.v3i4.25",
+    "doi:10.29070/15/57495",
+    "doi:10.64171/jsrd.5.s3.101-104"
+   ],
+   "grades": "00000000000",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "3,2,5,6,4,8,9,10,1,0",
+   "group": "hindi"
+  },
+  "q115": {
+   "q": "बच्चों में कुपोषण के कारण",
+   "pool": [
+    "doi:10.36948/ijfmr.2023.v05i02.1745",
+    "doi:10.52711/2454-2687.2026.00010",
+    "doi:10.22271/23957476.2022.v8.i3a.1345",
+    "t:छत्तीसगढ़ के विशेष पिछड़ी जनजाति पहाड़ी कोरवा के बच्चों में कुपोषण की स्थितिः एक मानवमितीय अध्ययन|2016",
+    "doi:10.36948/ijfmr.2025.v07i04.52225",
+    "doi:10.47997/sdes-ijir/5.1.2024:761-766",
+    "doi:10.22271/multi.2025.v7.i6a.698",
+    "doi:10.64880/shikshasamvad.v4i1.43",
+    "doi:10.36948/ijfmr.2025.v07i04.52227",
+    "doi:10.33545/27068919.2020.v2.i4e.763",
+    "doi:10.33545/27068919.2019.v1.i2c.388"
+   ],
+   "grades": "32333330322",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,6,2,5,4,3,9,10,8",
+   "group": "hindi"
+  },
+  "q117": {
+   "q": "हिंदी भाषा के लिए प्राकृतिक भाषा प्रसंस्करण",
+   "pool": [
+    "doi:10.56975/ijnrd.v11i2.312347",
+    "doi:10.55041/ijsrem44869",
+    "doi:10.64127/simrj12ma25005",
+    "doi:10.5281/zenodo.20580252",
+    "doi:10.5281/zenodo.18538220",
+    "doi:10.69758/gimrj/2410iii02v12p0005",
+    "doi:10.5281/zenodo.23727261",
+    "doi:10.29070/6ydg2616",
+    "doi:10.68504/spijsh.2026.v3.i10.45944",
+    "doi:10.37082/ijirmps.v14.i5.233215",
+    "doi:10.56975/ijnrd.v11i2.312380",
+    "doi:10.71097/ijsat.v17.i2.10759"
+   ],
+   "grades": "000110100100",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,2,1,10,3,8,11,6,7,5",
+   "group": "hindi"
+  },
+  "q120": {
+   "q": "तपेदिक की जांच में एआई",
+   "pool": [
+    "doi:10.36948/ijfmr.2026.v08i04.83641",
+    "doi:10.3126/anweshan.v3i2.87547",
+    "doi:10.70650/rvimj.2024v1i40016",
+    "doi:10.66346/ev.v2i1.2026.6",
+    "doi:10.32628/shisrrj258327",
+    "doi:10.64249/2584-2447.vol.4.issue5.2",
+    "doi:10.36948/ijfmr.2024.v06i05.27123",
+    "doi:10.66856/ijhr.2026.12.3.12209",
+    "doi:10.65785/vijact.v2i1.06",
+    "doi:10.36948/ijfmr.2024.v06i02.16267",
+    "doi:10.71097/ijsat.v16.i3.6914"
+   ],
+   "grades": "00000000000",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "2,5,1,4,0,8,3,10,7,6",
+   "group": "hindi"
+  },
+  "q126": {
+   "q": "attension mechansim in transfomers",
+   "pool": [
+    "doi:10.1016/0001-6160(63)90116-0",
+    "doi:10.4018/979-8-3373-2038-0.ch007",
+    "doi:10.1016/j.bpj.2012.11.546",
+    "doi:10.1016/j.chemosphere.2019.124756",
+    "doi:10.1103/physrevlett.61.1807",
+    "doi:10.1016/s0040-4020(01)90562-9",
+    "doi:10.1021/ic50094a040",
+    "doi:10.1158/0008-5472.sabcs-6015",
+    "doi:10.1167/2.7.121",
+    "doi:10.1109/ptc.2015.7232361",
+    "doi:10.1049/cp.2012.0941"
+   ],
+   "grades": "01000000000",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,1,4,2,9,5,3,10,8,6",
+   "group": "typos"
+  },
+  "q128": {
+   "q": "convolutonal neural netwrok medical imagng",
+   "pool": [
+    "doi:10.1109/upec57427.2023.10294917",
+    "doi:10.14201/adcaij.27797",
+    "doi:10.1166/jmihi.2013.1198",
+    "doi:10.1109/igarss46834.2022.9884935",
+    "doi:10.52783/jisem.v10i52s.10870",
+    "doi:10.36345/kacst.2008.26.1.005",
+    "doi:10.5194/isprs-archives-xlii-5-621-2018",
+    "doi:10.46576/djtechno.v6i1.6166",
+    "doi:10.1016/0957-4174(92)90147-k",
+    "doi:10.1109/icsict.2014.7021345",
+    "doi:10.1109/icece.2010.441"
+   ],
+   "grades": "01010010000",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,3,2,1,6,5,10,8,9,4",
+   "group": "typos"
+  },
+  "q133": {
+   "q": "breat cancer detction",
+   "pool": [
+    "doi:10.1016/j.hpb.2019.10.764",
+    "doi:10.1177/001452460101300109",
+    "t:determining level and trajectory of change in reported attentional function in women with breat cancer receiving chemotherapy a pilot study|2015",
+    "doi:10.1053/clon.2002.0179",
+    "doi:10.1093/jnci/83.16.1182",
+    "doi:10.1016/j.freeradbiomed.2025.05.067",
+    "t:examining psychological symptoms as moderators of the effect of a yoga intervention on sleep and fatigue for women woth breat cancer undergoing chemotherapy|2020",
+    "t:analysis of cd 117 cells in invasive breat cancer of not special type association with metastases|2018",
+    "doi:10.1213/01.ane.0000492899.23165.be",
+    "t:early postoperative hyperalgesia and pain predict chronic pain after breat cancer surgery|2015",
+    "doi:10.1002/ssu.2980050202",
+    "t:unique breat cancer cell model for studying reported functions of membrane localized estrogen receptor alpha|",
+    "t:impact of using different radiation therapy techniques in breat cancer contralateral breast dose|2014",
+    "doi:10.1016/s0959-8049(97)89219-2"
+   ],
+   "grades": "10112111011111",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,10,2,4,1,11,12,9,13,8",
+   "group": "typos"
+  },
+  "q139": {
+   "q": "objct detecton yolo",
+   "pool": [
+    "doi:10.3390/machines11070677",
+    "doi:10.5220/0014334900004084",
+    "doi:10.1016/j.ijleo.2022.169084",
+    "doi:10.7717/peerj-cs.3901",
+    "doi:10.1145/3393822.3432321",
+    "doi:10.1145/337180.337229",
+    "doi:10.57001/huih5804.2023.215",
+    "doi:10.1016/j.neucom.2023.126655",
+    "doi:10.1002/j.1551-8701.1980.tb00644.x",
+    "doi:10.1515/9783112328026-007",
+    "doi:10.54309/ijict.2024.17.1.006",
+    "doi:10.1109/icassp.2017.7952191"
+   ],
+   "grades": "332300030030",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "0,3,1,2,9,4,7,10,11,6",
+   "group": "typos"
+  },
+  "q144": {
+   "q": "depresion and socal media",
+   "pool": [
+    "doi:10.5962/bhl.part.3792",
+    "doi:10.17579/libro_comunicacionessepd2023.p-186",
+    "doi:10.1177/1354856508097015",
+    "doi:10.37275/scipsy.v3i2.45",
+    "doi:10.21070/pels.v2i0.1135",
+    "doi:10.17579/sepd2021p065s",
+    "doi:10.32858/temblor.035",
+    "doi:10.15547/tjs.2019.01.009",
+    "doi:10.53962/yhb5-arz4",
+    "doi:10.7309/jmtm.28",
+    "doi:10.4324/9780203057070-13",
+    "doi:10.1016/s1353-8020(05)80099-9",
+    "doi:10.5944/rppc.vol.19.num.2.2014.13061",
+    "doi:10.4324/9780203311851-11"
+   ],
+   "grades": "01011101121011",
+   "words": "0,1,2,3,4,5,6,7,8,9",
+   "meaning": "10,1,11,9,4,5,3,7,12,13",
+   "group": "typos"
+  }
+ }
+}
