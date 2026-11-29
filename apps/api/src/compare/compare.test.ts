@@ -27,10 +27,10 @@ describe("compareAbstracts", () => {
     expect(r.rows[1]!.cells.limits).toEqual([]);
   });
 
-  it("drops numbers that are not sentences, duplicates and anything past two sentences", () => {
+  it("drops numbers that are not sentences, duplicates and anything past the limit (one sentence for aim)", () => {
     const cells = readCells({ papers: [{ n: 1, aim: [9, 1, 1, 2, 3], method: ["x"], data: [], finding: [0, -1], limits: [] }, { n: 7, aim: [1] }] }, [A]);
     expect([...cells.keys()]).toEqual([1]);
-    expect(cells.get(1)!.aim).toEqual(["We ask whether sleep affects memory.", "We tested 40 adults in a lab."]);
+    expect(cells.get(1)!.aim).toEqual(["We ask whether sleep affects memory."]);
     expect(cells.get(1)!.method).toEqual([]);
     expect(cells.get(1)!.finding).toEqual([]);
   });
