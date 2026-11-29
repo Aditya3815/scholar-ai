@@ -13,7 +13,7 @@ import { UNDERSTAND_CHAIN } from "../src/platform/llm/config";
 import type { LedgerPaper } from "../src/understand/ledger-input";
 import type { ModelSession } from "./lib/model-layer";
 import { understandRecording } from "./lib/understand-recording";
-import { agreedLabel, intentOk, type MultiChat } from "./lib/understand-score";
+import { UNDERSTAND_GATES, agreedLabel, intentOk, type MultiChat } from "./lib/understand-score";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SHIPPED = UNDERSTAND_CHAIN[0]!.model;
@@ -97,6 +97,6 @@ describe("the multi-turn set through the wired chat route (CHAT_UNDERSTAND=on, r
     console.log(`route multi-turn: ${right}/${n} (${((right / n) * 100).toFixed(1)}%); missing recordings ${layer.missing.size}`);
     for (const w of wrong) console.log(`  ${w}`);
     expect([...layer.missing]).toEqual([]);
-    expect(right / n).toBeGreaterThanOrEqual(0.9);
+    expect(right / n).toBeGreaterThanOrEqual(UNDERSTAND_GATES.routeTurnsActedOnRightlyMin);
   }, 300_000);
 });
