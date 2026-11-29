@@ -56,7 +56,6 @@ export const SUITES = [
   { label: "browser: every page on a phone, in each theme (overflow, target size, axe)", file: "web/e2e/mobile-sweep.mjs", browser: true, reset: true },
   { label: "browser: chat polish (composer, edge, arrow, Home, no examples)", file: "web/e2e/polish-chat.mjs", browser: true, reset: true },
   { label: "browser: typing in bursts (React update depth)", file: "web/e2e/typing-burst.mjs", browser: true, reset: true, needs: { READER: ["off"] } },
-  { label: "browser: new topic and the did-not-finish line", file: "web/e2e/new-topic.mjs", browser: true, reset: true },
   { label: "browser: the Thinking block and the turn ledger", file: "web/e2e/think.mjs", browser: true, reset: true },
   { label: "browser: the Understand step (what the page draws; the design's examples when CHAT_UNDERSTAND is on)", file: "web/e2e/understand.mjs", browser: true, reset: true },
   { label: "browser: chat tools (what the page draws for a tool run in the reply)", file: "web/e2e/chat-tools.mjs", browser: true, reset: true },

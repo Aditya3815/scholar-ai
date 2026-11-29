@@ -12,9 +12,6 @@
 /* the line "did not finish": its icon sits on the text's first line */
 .chat-unfinished svg { flex: none; vertical-align: -2px; }
 
-/* the box's bar has a button of its own from 600 px (shell.css hides it under that); from 600 px the menu does not need to repeat it */
-@media (min-width: 600px) { .hm-menu-topic { display: none; } }
-
 @media (forced-colors: active) { .chat-topic::before, .chat-topic::after { border-color: CanvasText; } }
 /* a printed conversation shows where a topic changed, not the unsent press of a button */
 @media print { .chat-topic[data-pending="true"] { display: none; } }
