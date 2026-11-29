@@ -10,16 +10,16 @@ import { showNotice } from "../../lib/notice";
 const POINTS = {
   papers: [
     "Your PDF, the text read from it and your questions are private to your account. Nobody else can see them.",
-    "A private AI service (Cloudflare Workers AI) reads the relevant passages to answer. If your PDF is a scan, a picture of each page is sent to it to be read, and the picture is not kept. Your papers are never used to train AI and never sent to any other AI service.",
+    "A private AI service reads the relevant passages to answer. If your PDF is a scan, a picture of each page is sent to it to be read, and the picture is not kept. Your papers are never used to train AI and never sent to any other AI service.",
     "They stay until you delete the paper or your account. Deleting removes the file and the text straight away.",
   ],
   ideas: [
-    "Your idea is read by a private AI service (Cloudflare Workers AI) to plan a search. It is never used to train AI, never sent to any other AI service, and it is not stored.",
+    "Your idea is read by a private AI service to plan a search. It is never used to train AI, never sent to any other AI service, and it is not stored.",
     "Before anything is searched, you see exactly what will be sent to OpenAlex and Semantic Scholar, and can change it. Your idea and your file are not part of it.",
     "Nothing about a check is kept, unless you choose to send a report.",
   ],
   scans: [
-    "Your topic is read by a private AI service (Cloudflare Workers AI) to propose sub-questions, and the abstracts it finds are read by the same service to write each answer. It is never used to train AI and never sent to any other AI service.",
+    "Your topic is read by a private AI service to propose sub-questions, and the abstracts it finds are read by the same service to write each answer. It is never used to train AI and never sent to any other AI service.",
     "Before anything is searched, you see exactly what will be sent to the paper indexes (English search words), and can change it. Your topic is not part of it.",
     "A scan runs on our servers, so you can close the page. Your topic and the report are kept for one day, then removed. You can delete a scan at once.",
   ],
