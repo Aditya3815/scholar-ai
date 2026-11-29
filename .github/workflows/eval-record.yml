@@ -26,12 +26,21 @@ jobs:
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
           CORE_API_KEY: ${{ secrets.CORE_API_KEY }}
           CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+      # The Understand recordings come from live Workers AI (wrangler's login = the API token and account of the deploy). The shipped model only, so that the free allowance is not spent on models that are not gated.
+      - run: npx vitest run -c vitest.eval.config.ts eval/understand.eval.ts
+        working-directory: apps/api
+        continue-on-error: true
+        env:
+          EVAL_MODE: record
+          UNDERSTAND_MODELS: "@cf/qwen/qwen3-30b-a3b-fp8"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # Only the recordings are committed; anything else the run touched is left out.
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b eval-rerecord
-          git add apps/api/eval/*.json.gz
+          git add apps/api/eval/*.json.gz apps/api/eval/data/*.json.gz
           git diff --cached --quiet && { echo "no recording changed"; exit 0; }
           git commit -m "Eval: re-record fixtures"
           git push --force origin eval-rerecord
