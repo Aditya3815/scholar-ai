@@ -14,6 +14,8 @@ export type Aspect = (typeof ASPECTS)[number];
 export const MIN_PAPERS = 2;
 export const MAX_PAPERS = 4;
 const MAX_CELL_SENTENCES = 2;
+/** Some aspects are one sentence: a second one is almost always another aspect (a "question" cell that also holds the method). */
+const CELL_LIMIT: Record<string, number> = { aim: 1, finding: 2, method: 2, data: 2, limits: 2 };
 
 export type ComparePaper = { n: number; title: string; year: number | null; abstract: string };
 export type CompareRow = { n: number; read: boolean; cells: Record<Aspect, string[]> };
@@ -33,7 +35,7 @@ export const shownSentence = (p: ComparePaper, s: unknown): string => {
 
 export const COMPARE_SYSTEM = [
   "You help a researcher compare papers. Each paper is given as its abstract, split into numbered sentences (S1, S2, ...).",
-  "For every paper and every aspect, name the sentence numbers that state that aspect, at most two, or an empty list when the abstract does not state it. Never guess and never use outside knowledge.",
+  "For every paper and every aspect, name the sentence numbers that state that aspect, at most two (one for aim), or an empty list when the abstract does not state it. Never guess and never use outside knowledge.",
   "Aspects: aim (the question or goal), method (how it was done), data (the sample, dataset or material), finding (the main result), limits (a limitation the abstract itself states).",
   "Answer in numbers only, as JSON.",
 ].join(" ");
@@ -69,7 +71,7 @@ export function readCells(raw: unknown, papers: readonly ComparePaper[]): Map<nu
       const nums = Array.isArray(o[a]) ? (o[a] as unknown[]) : [];
       const seen = new Set<number>();
       for (const s of nums) {
-        if (typeof s !== "number" || seen.has(s) || seen.size >= MAX_CELL_SENTENCES) continue;
+        if (typeof s !== "number" || seen.has(s) || seen.size >= (CELL_LIMIT[a] ?? MAX_CELL_SENTENCES)) continue;
         const text = shownSentence(paper, s);
         if (text) { seen.add(s); cells[a].push(text); }
       }

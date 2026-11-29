@@ -211,7 +211,7 @@
 .shared-meta { font-size: var(--fs-sm); color: var(--muted); }
 
 /* ---------- Compare papers: the bar of chosen papers and the table ---------- */
-.cmp-bar { position: fixed; left: 50%; bottom: 1rem; z-index: 40; display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.8rem; transform: translateX(-50%); border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-m, 0 6px 24px rgb(0 0 0 / 0.18)); font-size: var(--fs-sm); }
+.cmp-bar { position: fixed; left: 50%; bottom: 1rem; z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 0.75rem; width: max-content; max-width: calc(100vw - 1rem); padding: 0.55rem 0.8rem; transform: translateX(-50%); border: 1px solid var(--border-strong); border-radius: 1.2rem; background: var(--surface); box-shadow: var(--shadow-m, 0 6px 24px rgb(0 0 0 / 0.18)); font-size: var(--fs-sm); }
 .cmp-sheet { width: min(60rem, 100vw); }
 .cmp-note { margin: 0 0 0.9rem; color: var(--muted); font-size: var(--fs-sm); }
 .cmp-scroll { overflow-x: auto; }
@@ -231,3 +231,6 @@
 .gap-label { margin: 0.3rem 0 0.15rem; color: var(--muted); font-size: var(--fs-sm); }
 .gap-paper { padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-s); }
 .gap-paper p { margin: 0 0 0.3rem; }
+/* in a chat the composer sits at the bottom: the bar goes above it instead of covering it */
+body:has(.hm[data-chat="true"]) .cmp-bar { bottom: 9rem; }
+.cmp-table td, .cmp-table tbody th { font-size: 0.92rem; line-height: 1.5; }
