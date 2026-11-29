@@ -146,6 +146,8 @@ type SecretsAndVariables = {
    * Off (the default, and any other value): the order the word-based rerank gave. The answer is still the same papers; a failing or slow embedder leaves the order as it was.
    */
   SEARCH_SEMANTIC?: string;
+  /** The id of our own AI Gateway (Cloudflare dashboard, AI, AI Gateway), through which Workers AI calls go, always with logging and caching off per call (platform/llm/workers-ai.ts). Unset: direct, as before. */
+  AI_GATEWAY_ID?: string;
   /** Pages of a scanned paper one person may have read per day (default OCR_PAGES_PER_DAY of shared). A value that is not a whole number from 1 to 2000 is ignored. */
   OCR_PAGES_PER_DAY?: string;
 

@@ -24,3 +24,7 @@ The LLM Gateway is implemented in `apps/api/src/llm/` (policy, fallback chain, q
 | Embeddings | private | Workers AI `bge-m3` | Gemini embedding (public text only) |
 
 Keys live in `apps/api/.dev.vars` (gitignored) and Worker secrets; never in the repo or chat.
+
+## AI Gateway (29 Nov 2026)
+
+Private chats are not kept, so our **own** AI Gateway may sit in front of Workers AI for its analytics and rate limits. Rules: set `AI_GATEWAY_ID` (a var; unset = direct calls, as before); every call carries `collectLog: false` and `skipCache: true` itself (`platform/llm/workers-ai.ts`), whatever the gateway's dashboard settings say; never a gateway to another vendor. To turn it on: create a gateway in the Cloudflare dashboard (AI > AI Gateway), switch its logging off as well, then set `AI_GATEWAY_ID` in `wrangler.jsonc`.

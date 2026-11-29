@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { workersAiProvider } from "./providers/workersai";
+import { installAiGateway, runWorkersAi } from "./workers-ai";
 
 /** Bug B25 (docs/design/untangle.md, section 5): the Workers AI provider read a call's usage twice, and its second read (a stream that came back as one piece) knew only prompt/completion tokens. */
 
@@ -23,5 +24,28 @@ describe("the Workers AI provider's usage (bug B25)", () => {
     const signal = new AbortController().signal;
     expect(await p.complete("@cf/m", req, signal)).toEqual({ text: "x", tokensIn: 3, tokensOut: 5, tokensCached: null });
     expect(await p.stream!("@cf/m", req, signal, {})).toEqual({ text: "x", tokensIn: 3, tokensOut: 5, tokensCached: null });
+  });
+});
+
+describe("AI Gateway (our own, with nothing kept)", () => {
+  const seen = async () => {
+    const calls: unknown[][] = [];
+    const ai = { run: async (...a: unknown[]) => (calls.push(a), { response: "x" }) } as unknown as Ai;
+    await runWorkersAi(ai, "@cf/m", { messages: [] }, { privacy: "private" });
+    return calls[0]!;
+  };
+  it("without an id the binding gets no third argument (direct, as before)", async () => {
+    installAiGateway(undefined);
+    expect((await seen())[2]).toBeUndefined();
+  });
+  it("with an id every call carries it with logging and caching off", async () => {
+    installAiGateway("sodhsetu");
+    expect((await seen())[2]).toEqual({ gateway: { id: "sodhsetu", collectLog: false, skipCache: true } });
+    installAiGateway(undefined);
+  });
+  it("an id that is not an id is ignored, and a body that asks for a gateway is refused", async () => {
+    installAiGateway("a b; drop");
+    expect((await seen())[2]).toBeUndefined();
+    await expect(runWorkersAi({ run: async () => 1 } as unknown as Ai, "@cf/m", { gateway: { id: "x" } }, { privacy: "private" })).rejects.toThrow(/never/);
   });
 });

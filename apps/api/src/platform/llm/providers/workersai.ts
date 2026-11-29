@@ -27,7 +27,7 @@ function extractText(r: AiResult | string): string {
  * Cloudflare Workers AI: runs inside our own account, so no third party sees the data. Cloudflare's data-usage
  * page (checked 2026-10-17) states it does not train on Customer Content and does not retain inputs/outputs of
  * standard inference. Keep it that way: do NOT route Workers AI calls through AI Gateway to other vendors, and
- * do not enable AI Gateway logging/caching for private requests.
+ * never let AI Gateway log or cache a private request: our own gateway is used only with collectLog false and skipCache true on each call (workers-ai.ts).
  * Spike R2 finding: without `response_format`, gpt-oss returns raw Harmony tokens instead of JSON,
  * so structured output is always requested through json_schema.
  */
