@@ -8,6 +8,7 @@ import { currentChatState, isPrivateChat, startNewChat, useConversing } from "./
 import { PRIVATE_LEAVE_WARNING, leaveWarning } from "./lib/leave";
 import { PaperPreview } from "./components/PaperPreview";
 import { OaAskSheet } from "./components/oa/OaAskSheet";
+import { CompareSheet } from "./components/CompareSheet";
 import { ResultCard, SkeletonCard } from "./components/ResultCard";
 import { SearchBox } from "./components/SearchBox";
 import { SourceStatus } from "./components/SourceStatus";
@@ -395,6 +396,7 @@ export function App() {
       </Shell>
       <PaperPreview />
       <OaAskSheet onOpenPapers={() => navigate("papers")} />
+      <CompareSheet />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <ShortcutSheet open={sheetOpen} onOpenChange={setSheetOpen} />
     </>

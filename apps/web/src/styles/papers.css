@@ -209,3 +209,16 @@
 .shared-open { flex: 1; min-width: 0; display: grid; gap: 0.1rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .shared-title { font-weight: 600; overflow-wrap: anywhere; }
 .shared-meta { font-size: var(--fs-sm); color: var(--muted); }
+
+/* ---------- Compare papers: the bar of chosen papers and the table ---------- */
+.cmp-bar { position: fixed; left: 50%; bottom: 1rem; z-index: 40; display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.8rem; transform: translateX(-50%); border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-m, 0 6px 24px rgb(0 0 0 / 0.18)); font-size: var(--fs-sm); }
+.cmp-sheet { width: min(60rem, 100vw); }
+.cmp-note { margin: 0 0 0.9rem; color: var(--muted); font-size: var(--fs-sm); }
+.cmp-scroll { overflow-x: auto; }
+.cmp-table { border-collapse: collapse; width: 100%; min-width: 36rem; table-layout: fixed; }
+.cmp-table th, .cmp-table td { padding: 0.6rem 0.7rem; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.cmp-table thead th { background: var(--surface-2); font-weight: 600; }
+.cmp-table tbody th { width: 8rem; background: var(--surface-2); font-weight: 600; font-size: var(--fs-sm); }
+.cmp-table td p { margin: 0 0 0.4rem; }
+.cmp-table td p:last-child { margin-bottom: 0; }
+.cmp-none { color: var(--muted); font-style: italic; }
