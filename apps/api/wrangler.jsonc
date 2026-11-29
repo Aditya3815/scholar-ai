@@ -21,9 +21,6 @@
       "migrations_dir": "migrations"
     }
   ],
-  "queues": {
-    "producers": [{ "queue": "scholar-jobs", "binding": "JOBS" }]
-  },
   // The reading of an open-access paper into the shared index (src/oa/workflow.ts, docs/spikes/R9-workflows.md): one instance per try, named steps, retries, checkpoints.
   "workflows": [
     { "name": "scholar-oa-ingest", "binding": "OA_INGEST", "class_name": "OaIngest" },
@@ -96,7 +93,6 @@
           "migrations_dir": "migrations"
         }
       ],
-      "queues": { "producers": [{ "queue": "scholar-jobs-staging", "binding": "JOBS" }] },
       "workflows": [
         { "name": "scholar-oa-ingest-staging", "binding": "OA_INGEST", "class_name": "OaIngest" },
         { "name": "scholar-litscan-staging", "binding": "LITSCAN", "class_name": "LitscanRun" }

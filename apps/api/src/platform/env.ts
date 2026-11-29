@@ -7,7 +7,7 @@
  *       DB (D1), FILES (R2), CACHE (Workers KV: the public cache, src/cache/kv.ts; only public data), OAUTH_KV (Workers KV of the MCP server's OAuth: clients, grants and tokens, src/mcp/oauth.ts;
  *       a namespace of its own, without it the server is off), AI (Workers AI), S2_THROTTLE (the one-per-second lane of Semantic Scholar), API_GATE (the shared lanes to Crossref and CORE, src/gate:
  *       one limit for every isolate), OA_INGEST (the reading of an open-access paper into the shared index, src/oa/workflow.ts), LITSCAN (a literature scan, one instance per scan,
- *       src/litscan/workflow.ts), JOBS (a queue nothing uses yet), SEARCH_LIMITER, VERIFY_LIMITER, ASK_LIMITER and API_LIMITER (per-address limits, src/ratelimit.ts), CF_VERSION_METADATA.
+ *       src/litscan/workflow.ts), SEARCH_LIMITER, VERIFY_LIMITER, ASK_LIMITER and API_LIMITER (per-address limits, src/ratelimit.ts), CF_VERSION_METADATA.
  *   - What wrangler cannot see is declared HERE: the secrets (`wrangler secret put`), the switches that are Worker variables only while they are set, and the variables of local runs and tests.
  *     A switch that wrangler.jsonc sets today is declared here too, so that taking its line out of `vars` (the usual way back to "unset") changes no type.
  *

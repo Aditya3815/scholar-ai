@@ -36,7 +36,7 @@ One copy each of the search environment ([search/env.ts](../../apps/api/src/sear
 - **Library ETag, ink debounce.** Less data over the wire for people with big libraries and many pen strokes. Real, but they cut bandwidth and not database load, so they wait for a measurement.
 - **A global spend ceiling** (stop AI calls for everyone past a daily cost) and **upstream lane limits** (more lanes than Crossref and CORE) are not built; the per-person quota and the shared lanes hold today.
 - **`Cache-Control` on `/api/v1/search`.** A cached reply could keep an incomplete answer (a source down) for a minute. The server-side cache already answers repeats.
-- **The `JOBS` queue binding** has no consumer. Removing a deployed binding is a configuration change with no gain; it stays until the queue has a use or is deleted on purpose.
+- **The `JOBS` queue binding** was removed on 30 Nov 2026: it never had a consumer, and the long jobs (reading an open-access paper, a literature scan) run as Workflows. The queues `scholar-jobs` and `scholar-jobs-staging` are left empty in the account and can be deleted in the dashboard.
 - **Splitting `docs/routes.ts`** (about 780 lines). Route order matters there (`/search` and `/remember` before `/:id`) and the helpers would have to move first; the file is in clear sections. Deferred.
 - A correction to an earlier note: the cache writes to KV are already made in parallel; there was nothing to fix there.
 
@@ -44,3 +44,7 @@ One copy each of the search environment ([search/env.ts](../../apps/api/src/sear
 
 `/admin` shows the model calls and the nightly job's heartbeat; the `maintenance` log line shows the rows deleted per table. If a purge ever reports the budget message
 (`maintenance_budget`) on several nights in a row, the table is growing faster than it is emptied.
+
+## Vectors stay in D1, not Vectorize (30 Nov 2026)
+
+Every question to a paper's text is asked of **one** paper (`WHERE paper_key = ?`, `WHERE doc_id = ?`: 100 to 300 passages), so the passages are read, scored by cosine in the Worker and dropped; the index has no job there. Vectorize would pay only for a search across all papers at once, and no such feature exists. Its free plan holds 5 million stored dimensions, which is about 4,800 bge-m3 vectors (1024 dimensions): one to two dozen papers' passages. Revisit when one of these is true: a "search my whole library by meaning" or a meaning search over the open-access index is wanted (store one abstract vector per paper, not passages), or D1 nears its size limit (the "paper vectors in D1" item of 29 Oct 2026 above).

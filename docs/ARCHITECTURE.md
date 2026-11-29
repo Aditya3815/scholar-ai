@@ -21,7 +21,6 @@ tied to a sentence of a paper. This page says how the system is built. What each
    |-- Workers AI (AI)        the private model lane (text never leaves Cloudflare)
    |-- Durable Objects        S2_THROTTLE (Semantic Scholar pacing), API_GATE (shared lanes: Crossref, CORE, DOAJ, arXiv)
    |-- Workflows              OA_INGEST (read an open-access paper), LITSCAN (run a literature scan)
-   |-- Queue producer JOBS    scholar-jobs
    |-- Rate limiters          search 60/min, verify 120/min, ask 20/min, general API 240/min per address
    |-- Cron 03:17 UTC         maintenance, retraction re-check, Trending (switched off)
    v
