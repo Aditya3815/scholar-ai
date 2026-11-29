@@ -29,7 +29,7 @@ test("the default run is production's positions, read from wrangler.jsonc throug
   assert.equal(position("READER", vars), "on"); // the new reader for every account (24 Nov 2026)
   assert.equal(position("LIVE", vars), "on"); // live presence on every shared paper (24 Nov 2026)
   assert.equal(position("SHARE", vars), "on"); // sharing for every account (24 Nov 2026)
-  assert.deepEqual(skipped.map((s) => s.label).sort(), ["MCP server integration", "browser: AI apps (MCP consent and Connected apps)", "browser: trending", "browser: papers", "browser: workspace (new look)"].sort());
+  assert.deepEqual(skipped.map((s) => s.label).sort(), ["MCP server integration", "browser: AI apps (MCP consent and Connected apps)", "browser: trending", "browser: papers", "browser: workspace (new look)", "browser: scanned papers", "browser: typing in bursts (React update depth)", "browser: annotated PDF", "browser: parked features", "browser: offline reading"].sort());
 });
 
 test("a suite marked last runs after every other suite of each run that has it", () => {
