@@ -119,6 +119,8 @@ export type SearchResponse = {
   alsoSearched?: string[];
   /** Present when the search was not the regular one (only "india" today). */
   scope?: SearchScope;
+  /** Only when asked for with `rerank=compare` (the measurement of the meaning-based rerank): the paper ids in the order the words alone give and the order the meaning moves them to, from the same papers. */
+  measure?: { words: string[]; meaning: string[]; embedMs: number };
 };
 export * from "./references";
 export * from "./documents";
