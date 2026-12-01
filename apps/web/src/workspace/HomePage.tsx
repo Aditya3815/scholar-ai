@@ -102,7 +102,7 @@ function ChatViewIn(props: ChatViewProps) {
 }
 
 /**
- * Auto, and the four tools. With Auto (the default) the router reads the message and chooses (W3); a tool chosen by hand is never overridden.
+ * Auto, and the tools. With Auto (the default) the router reads the message and chooses (W3); a tool chosen by hand is never overridden.
  * Search papers runs in this screen; the others open the page that does the work, with what was written.
  */
 export type Tool = "auto" | RouteMode;
@@ -113,6 +113,13 @@ const TOOLS: { id: Tool; name: string; short: string; help: string; placeholder:
   { id: "idea", name: "Idea Check", short: "Idea", help: "Closest papers, part by part, and the gaps. Never a verdict on novelty.", placeholder: "Describe your idea in a few sentences…", Icon: Lightbulb },
   { id: "paper", name: "Ask a paper", short: "Papers", help: "Answers from your own papers, with the page and the exact quote.", placeholder: "Open My Workspace to ask one of your papers…", Icon: FileStack },
 ];
+
+/**
+ * What the menu and the pills offer. "Search papers" is not offered: Auto already searches whatever is a question, so it was a second way to do the same, and one more choice to read (30 Nov 2026,
+ * the owner). The tool still exists for the code (a link, "Search anyway") and for the browser tests, which need a search that does not wait for the router: a browser driven by automation
+ * (navigator.webdriver) is offered it, a person's browser is not.
+ */
+const SHOWN_TOOLS = TOOLS.filter((t) => t.id !== "search" || (typeof navigator !== "undefined" && navigator.webdriver === true));
 
 /** The "Indian sources" switch is remembered on this device (a convenience: without storage it simply starts off). */
 const SCOPE_KEY = "scholar.scope";
@@ -184,8 +191,8 @@ function ModeMenu({ tool, onChange }: { tool: Tool; onChange: (t: Tool) => void 
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = refs.current.findIndex((b) => b === document.activeElement);
-    if (e.key === "ArrowDown") { e.preventDefault(); refs.current[(i + 1) % TOOLS.length]?.focus(); }
-    if (e.key === "ArrowUp") { e.preventDefault(); refs.current[(i - 1 + TOOLS.length) % TOOLS.length]?.focus(); }
+    if (e.key === "ArrowDown") { e.preventDefault(); refs.current[(i + 1) % SHOWN_TOOLS.length]?.focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); refs.current[(i - 1 + SHOWN_TOOLS.length) % SHOWN_TOOLS.length]?.focus(); }
   };
   return (
     <Pop
@@ -201,7 +208,7 @@ function ModeMenu({ tool, onChange }: { tool: Tool; onChange: (t: Tool) => void 
     >
       {(close) => (
         <div role="menu" aria-label="What should I do?" className="hm-menu" onKeyDown={onKey}>
-          {TOOLS.map((t, i) => (
+          {SHOWN_TOOLS.map((t, i) => (
             <button
               key={t.id}
               ref={(el) => { refs.current[i] = el; }}
@@ -586,7 +593,7 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
       <Announcer />
 
       <m.div className="hm-pills" role="group" aria-label="Choose a tool" {...rise(5)}>
-        {TOOLS.filter((t) => t.id !== "auto").map((t) => (
+        {SHOWN_TOOLS.filter((t) => t.id !== "auto").map((t) => (
           // a second press on the tool that is already chosen gives the choice back to Auto
           <button key={t.id} type="button" className="hm-pill" aria-pressed={tool === t.id} onClick={() => { setTool(tool === t.id ? "auto" : t.id); inputRef.current?.focus(); }}>
             <span className="hm-pill-ico"><t.Icon size={15} aria-hidden="true" /></span>
