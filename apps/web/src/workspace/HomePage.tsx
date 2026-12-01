@@ -552,14 +552,21 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
       {problem && <p className="hm-problem" role="alert">{problem}</p>}
       <p className="hm-fine" id={`${id}-help`}>{india ? `${INDIA_SCOPE_LABEL} is on: ${INDIA_SCOPE_HELP.charAt(0).toLowerCase()}${INDIA_SCOPE_HELP.slice(1)}` : current.help} AI can misread a paper; every paper listed is a real record.</p>
 
+      {framed && (
+        // in a conversation the pills are the only way to choose a tool (there is no menu), so they stay, smaller and under the box
+        <div className="hm-pills hm-pills-compact" role="group" aria-label="Choose a tool">
+          {SHOWN_TOOLS.filter((t) => t.id !== "auto").map((t) => (
+            <button key={t.id} type="button" className="hm-pill" aria-pressed={tool === t.id} onClick={() => { setTool(tool === t.id ? "auto" : t.id); inputRef.current?.focus(); }}>
+              <span className="hm-pill-ico"><t.Icon size={13} aria-hidden="true" /></span>
+              {t.name}
+            </button>
+          ))}
+        </div>
+      )}
+
       {!framed && (
         <>
 
-      {/* the chips come right under the box (they were the last thing on the page, a screen below it on a phone): Try, then Trending when there is a fresh list */}
-      <m.div className="hm-chips" {...rise(4)}>
-        <HomeChips signedIn={signedIn} india={india} busy={busy} onTry={tryStarter} onFill={fillFromChip} />
-      </m.div>
-      <Announcer />
 
       <m.div className="hm-pills" role="group" aria-label="Choose a tool" {...rise(5)}>
         {SHOWN_TOOLS.filter((t) => t.id !== "auto").map((t) => (
@@ -570,6 +577,12 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
           </button>
         ))}
       </m.div>
+      {/* the chips come right under the box (they were the last thing on the page, a screen below it on a phone): Try, then Trending when there is a fresh list */}
+      <m.div className="hm-chips" {...rise(4)}>
+        <HomeChips signedIn={signedIn} india={india} busy={busy} onTry={tryStarter} onFill={fillFromChip} />
+      </m.div>
+      <Announcer />
+
 
       <m.div className="hm-cards" {...rise(6)}>
         {user ? (

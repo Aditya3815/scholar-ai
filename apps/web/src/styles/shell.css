@@ -124,6 +124,9 @@
 .hm-fine { max-width: 50rem; margin: 0.6rem auto 0; font-size: var(--fs-sm); color: var(--muted); text-align: center; }
 .hm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.1rem; }
 .hm-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.9rem 0.45rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-1); font-weight: 600; font-size: 0.9rem; transition: transform 0.25s var(--ease), border-color 0.2s, background 0.2s; }
+.hm-pills-compact { margin-top: 0.5rem; gap: 0.35rem; }
+.hm-pills-compact .hm-pill { padding: 0.25rem 0.7rem 0.25rem 0.35rem; font-size: 0.8rem; box-shadow: none; }
+.hm-pills-compact .hm-pill-ico { width: 1.35rem; height: 1.35rem; }
 .hm-pill:hover { transform: translateY(-2px); border-color: var(--accent); }
 .hm-pill[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .hm-pill-ico { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
