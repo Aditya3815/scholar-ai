@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SAMPLE_PAPER, makePdf } from "@scholar/test-support/make-pdf.mjs";
-import { BASE, UNSTICK, axeCheck, axeViolations, countFailure, finish, launch, noSideways, ok, phone, setTheme, startIdp } from "./lib/browser.mjs";
+import { axeCheck, axeViolations, BASE, countFailure, currentTool, finish, launch, noSideways, ok, phone, setTheme, startIdp, UNSTICK } from "./lib/browser.mjs";
 
 const OUT = fileURLToPath(new URL("./shots/ws-", import.meta.url));
 mkdirSync(fileURLToPath(new URL("./shots/", import.meta.url)), { recursive: true });
@@ -353,19 +353,12 @@ try {
   }
   await setTheme(page, "light");
 
-  // the mode menu
-  ok(/Auto/.test(await page.locator(".hm-mode").innerText()), "the box starts in Auto");
-  await page.locator(".hm-mode").click();
-  const menu = page.getByRole("menu", { name: "What should I do?" });
-  await menu.waitFor();
-  ok((await menu.getByRole("menuitemradio").count()) === 5, "the mode menu lists Auto and the four tools");
-  ok(/^Auto/.test(await menu.getByRole("menuitemradio").first().innerText()) && await menu.getByRole("menuitemradio").first().getAttribute("aria-checked") === "true", "Auto comes first and is the one chosen");
-  await page.keyboard.press("ArrowDown");
-  await page.waitForTimeout(600);
-  await axe("mode menu open", page);
-  await menu.getByRole("menuitemradio", { name: /Check references/ }).click();
-  await menu.waitFor({ state: "hidden" });
-  ok(/Check references/.test(await page.locator(".hm-mode").innerText()), "choosing a tool sets the mode");
+  // the tools: Auto has no chip, the pills are the way to choose (the menu was removed, 2 Dec 2026)
+  ok(/Auto/.test(await currentTool(page)) && (await page.locator(".hm-mode").count()) === 0, "the box starts in Auto, with no chip");
+  ok((await page.getByRole("menu", { name: "What should I do?" }).count()) === 0 && (await page.locator(".hm-pill").count()) >= 3, "there is no tool menu; the tools are pills");
+  await page.locator(".hm-pill", { hasText: "Check references" }).click();
+  await page.locator(".hm-mode").waitFor();
+  ok(/Check references/.test(await currentTool(page)), "choosing a tool sets the mode and shows its chip");
   await page.locator(".hm-input").fill("[1] LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. Nature, 521, 436-444.");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => location.pathname === "/verify", null, { timeout: 8000 });
@@ -383,11 +376,11 @@ try {
   await page.locator(".hm-title").waitFor();
 
   // a second press on the chosen tool gives the choice back to Auto
-  ok(/Idea Check/.test(await page.locator(".hm-mode").innerText()), "the tool stays chosen after an Idea Check was started in the conversation");
+  ok(/Idea Check/.test(await currentTool(page)), "the tool stays chosen after an Idea Check was started in the conversation");
   await page.locator(".hm-pill", { hasText: "Check references" }).click();
-  ok(/Check references/.test(await page.locator(".hm-mode").innerText()), "a pill chooses its tool");
+  ok(/Check references/.test(await currentTool(page)), "a pill chooses its tool");
   await page.locator(".hm-pill", { hasText: "Check references" }).click();
-  ok(/Auto/.test(await page.locator(".hm-mode").innerText()), "pressing the chosen pill again gives the choice back to Auto");
+  ok(/Auto/.test(await currentTool(page)), "pressing the chosen pill again gives the choice back to Auto");
 
   // a search from the box is a conversation: the question, the papers, a written answer (the full test of it is e2e/chat.mjs)
   await page.locator(".hm-pill", { hasText: "Search papers" }).click();

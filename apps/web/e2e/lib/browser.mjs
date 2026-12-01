@@ -149,3 +149,20 @@ export const CHAT_STAND_IN = ({ key, sent }) => {
     return real(input, init);
   };
 };
+
+/**
+ * The tool the box is in, as the person sees it: with Auto there is no chip (the pills are the way to choose), with a tool chosen the chip names it.
+ * A browser under automation is offered "Search papers" among the pills too (navigator.webdriver), so a test can search without waiting for the router.
+ */
+export const currentTool = async (p) => ((await p.locator(".hm-mode").count()) ? (await p.locator(".hm-mode").innerText()).trim() : "Auto");
+
+/** Chooses a tool by its pill (a choice that is already made stays as it is); "Auto" presses the chip. */
+export async function pickTool(p, name) {
+  if (name === "Auto") {
+    if (await p.locator(".hm-mode").count()) await p.locator(".hm-mode").click();
+    return;
+  }
+  if (new RegExp(name).test(await currentTool(p))) return;
+  await p.locator(".hm-pill", { hasText: new RegExp(name) }).click();
+  await p.locator(".hm-mode", { hasText: new RegExp(name) }).waitFor({ timeout: 5000 });
+}

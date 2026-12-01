@@ -8,7 +8,7 @@
 // screen reader.
 // Needs the Worker with the fake identity provider and the offline stand-ins: `npm run integration -w apps/api -- --browser` starts it.
 //   node e2e/chat-perf.mjs [baseUrl]    (default http://localhost:8788)
-import { BASE, countFailure, failed, finish, launch, ok, startIdp } from "./lib/browser.mjs";
+import { BASE, countFailure, failed, finish, launch, ok, pickTool, startIdp } from "./lib/browser.mjs";
 
 /**
  * The lines. A machine that is busy with other work runs this page three to five times slower than a quiet one (the same build opened the stored chat in 1.4 s and in 7 s on 3 and 4 Nov 2026), so a line in
@@ -300,9 +300,7 @@ async function open(page, cdp) {
  * Everything is read in the page; the question's own first 600 ms (the question appearing, the page going to it) is the reader's own doing and is told apart from the stream.
  */
 async function streamReply(page, cdp) {
-  await page.locator(".hm-mode").click();
-  await page.getByRole("menuitemradio", { name: /^Search papers/ }).click();
-  await page.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+  await pickTool(page, "Search papers");
   await page.locator(".hm-input").fill("glaucoma screening slowly"); // "slowly": the stand-in writes it over about two seconds
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
   const idleFrom = await page.evaluate(() => performance.now());
@@ -530,9 +528,7 @@ try {
   const me = await open(E.page, E.cdp);
   const stored = await E.page.evaluate(() => document.querySelectorAll(".chat-list > li").length);
   ok(stored === TURNS * 2, `the stored chat is open for the count (${stored} items in the list, ${me.nodes} DOM nodes)`);
-  await E.page.locator(".hm-mode").click();
-  await E.page.getByRole("menuitemradio", { name: /^Search papers/ }).click();
-  await E.page.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+  await pickTool(E.page, "Search papers");
   await E.page.locator(".hm-input").fill("glaucoma screening slowly");
   await E.page.waitForTimeout(500);
   const counts = () => E.page.evaluate(() => { const R = window.__renders; return { commits: R.commits, old: R.old, recent: R.recent, fresh: R.fresh, other: R.other, sample: R.oldSample.slice(), perCommit: R.oldPerCommit.slice(), error: R.error }; });

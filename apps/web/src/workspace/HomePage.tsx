@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { ArrowUp, Bookmark, CalendarRange, Check, ChevronDown, EyeOff, FileStack, Landmark, Lightbulb, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Sparkles, Square, TriangleAlert, X } from "lucide-react";
+import { ArrowUp, Bookmark, CalendarRange, Check, EyeOff, FileStack, Landmark, Lightbulb, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Sparkles, Square, TriangleAlert, X } from "lucide-react";
 import { Component, Suspense, lazy, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type Dispatch, type KeyboardEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { INDIA_SCOPE_HELP, INDIA_SCOPE_LABEL, MAX_CHAT_CHARS, MIN_IDEA_CHARS, textAttrs, yearRangeWords, type RouteMode, type SearchScope } from "@scholar/shared";
 import { useAuth } from "../lib/auth";
@@ -102,7 +102,7 @@ function ChatViewIn(props: ChatViewProps) {
 }
 
 /**
- * Auto, and the four tools. With Auto (the default) the router reads the message and chooses (W3); a tool chosen by hand is never overridden.
+ * Auto, and the tools. With Auto (the default) the router reads the message and chooses (W3); a tool chosen by hand is never overridden.
  * Search papers runs in this screen; the others open the page that does the work, with what was written.
  */
 export type Tool = "auto" | RouteMode;
@@ -113,6 +113,13 @@ const TOOLS: { id: Tool; name: string; short: string; help: string; placeholder:
   { id: "idea", name: "Idea Check", short: "Idea", help: "Closest papers, part by part, and the gaps. Never a verdict on novelty.", placeholder: "Describe your idea in a few sentences…", Icon: Lightbulb },
   { id: "paper", name: "Ask a paper", short: "Papers", help: "Answers from your own papers, with the page and the exact quote.", placeholder: "Open My Workspace to ask one of your papers…", Icon: FileStack },
 ];
+
+/**
+ * What the menu and the pills offer. "Search papers" is not offered: Auto already searches whatever is a question, so it was a second way to do the same, and one more choice to read (30 Nov 2026,
+ * the owner). The tool still exists for the code (a link, "Search anyway") and for the browser tests, which need a search that does not wait for the router: a browser driven by automation
+ * (navigator.webdriver) is offered it, a person's browser is not.
+ */
+const SHOWN_TOOLS = TOOLS.filter((t) => t.id !== "search" || (typeof navigator !== "undefined" && navigator.webdriver === true));
 
 /** The "Indian sources" switch is remembered on this device (a convenience: without storage it simply starts off). */
 const SCOPE_KEY = "scholar.scope";
@@ -179,47 +186,16 @@ const greeting = (name: string | null) => {
   return first ? `${part}, ${first}` : part;
 };
 
-function ModeMenu({ tool, onChange }: { tool: Tool; onChange: (t: Tool) => void }) {
+/** The chosen tool, shown only when one was chosen by hand; pressing it gives the choice back to Auto. With Auto there is nothing to show: the pills below are the way to choose. */
+function ToolChip({ tool, onAuto }: { tool: Tool; onAuto: () => void }) {
+  if (tool === "auto") return null;
   const current = TOOLS.find((t) => t.id === tool)!;
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = refs.current.findIndex((b) => b === document.activeElement);
-    if (e.key === "ArrowDown") { e.preventDefault(); refs.current[(i + 1) % TOOLS.length]?.focus(); }
-    if (e.key === "ArrowUp") { e.preventDefault(); refs.current[(i - 1 + TOOLS.length) % TOOLS.length]?.focus(); }
-  };
   return (
-    <Pop
-      label="What should I do?"
-      align="start"
-      trigger={(open) => (
-        <button type="button" className="hm-mode" aria-haspopup="menu" aria-expanded={open}>
-          <current.Icon size={16} aria-hidden="true" />
-          <span>{current.name}</span>
-          <ChevronDown size={14} aria-hidden="true" />
-        </button>
-      )}
-    >
-      {(close) => (
-        <div role="menu" aria-label="What should I do?" className="hm-menu" onKeyDown={onKey}>
-          {TOOLS.map((t, i) => (
-            <button
-              key={t.id}
-              ref={(el) => { refs.current[i] = el; }}
-              type="button"
-              role="menuitemradio"
-              aria-checked={t.id === tool}
-              className="hm-menu-item"
-              autoFocus={t.id === tool}
-              onClick={() => { onChange(t.id); close(); }}
-            >
-              <span className="hm-menu-ico"><t.Icon size={16} aria-hidden="true" /></span>
-              <span className="hm-menu-txt"><b>{t.name}</b><small>{t.help}</small></span>
-              <Check size={16} className="hm-tick" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
-    </Pop>
+    <button type="button" className="hm-mode" title="Back to Auto" aria-label={`${current.name} is chosen. Press to go back to Auto`} onClick={onAuto}>
+      <current.Icon size={16} aria-hidden="true" />
+      <span>{current.name}</span>
+      <X size={14} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -555,7 +531,7 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
           maxLength={20000}
         />
         <div className="hm-bar">
-          <ModeMenu tool={tool} onChange={setTool} />
+          <ToolChip tool={tool} onAuto={() => { setTool("auto"); inputRef.current?.focus(); }} />
           <ChatMenu
             // what was typed stays in the box: these are a setting for the NEXT message (often the one just written, which is why the person chose "private" after typing it), not a start over
             onPrivate={() => { startPrivateChat(); window.setTimeout(() => inputRef.current?.focus(), 0); }}
@@ -576,6 +552,18 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
       {problem && <p className="hm-problem" role="alert">{problem}</p>}
       <p className="hm-fine" id={`${id}-help`}>{india ? `${INDIA_SCOPE_LABEL} is on: ${INDIA_SCOPE_HELP.charAt(0).toLowerCase()}${INDIA_SCOPE_HELP.slice(1)}` : current.help} AI can misread a paper; every paper listed is a real record.</p>
 
+      {framed && (
+        // in a conversation the pills are the only way to choose a tool (there is no menu), so they stay, smaller and under the box
+        <div className="hm-pills hm-pills-compact" role="group" aria-label="Choose a tool">
+          {SHOWN_TOOLS.filter((t) => t.id !== "auto").map((t) => (
+            <button key={t.id} type="button" className="hm-pill" aria-pressed={tool === t.id} onClick={() => { setTool(tool === t.id ? "auto" : t.id); inputRef.current?.focus(); }}>
+              <span className="hm-pill-ico"><t.Icon size={13} aria-hidden="true" /></span>
+              {t.name}
+            </button>
+          ))}
+        </div>
+      )}
+
       {!framed && (
         <>
 
@@ -586,7 +574,7 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
       <Announcer />
 
       <m.div className="hm-pills" role="group" aria-label="Choose a tool" {...rise(5)}>
-        {TOOLS.filter((t) => t.id !== "auto").map((t) => (
+        {SHOWN_TOOLS.filter((t) => t.id !== "auto").map((t) => (
           // a second press on the tool that is already chosen gives the choice back to Auto
           <button key={t.id} type="button" className="hm-pill" aria-pressed={tool === t.id} onClick={() => { setTool(tool === t.id ? "auto" : t.id); inputRef.current?.focus(); }}>
             <span className="hm-pill-ico"><t.Icon size={15} aria-hidden="true" /></span>
