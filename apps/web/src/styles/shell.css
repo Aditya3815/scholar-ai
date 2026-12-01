@@ -497,18 +497,19 @@ kbd {
    moves; the estimate matters for the scroll bar, and for a browser without scroll anchoring. Block size only, never the one-value shorthand: that one sets the width as well, and in a grid it widened every
    skipped reply to 5,200 px. A skipped reply is painted clipped to itself, which would cut the glow of a card at its edge (the ring that marks a cited card, the shadow of one that is hovered): that is what
    `overflow-clip-margin` gives back. Printing draws every reply. */
-/* Refitted at 15 widths on 4 Nov 2026 (e2e/chat-perf.mjs, PERF_ONLY_WIDTHS=1: a turn's real height, then paper = (turn - base - answer) / 20): the height of a card depends on how its title and abstract wrap, which
+/* Refitted again on 2 Dec 2026 (the cards had grown by 35 to 55 px at every width: the harness measured 386 / 421 / 430 / 487 / 501 / 505 / 581 at 1280, 700, 600, 430, 360, 345 and 320 px; the buckets between were moved by the same step).
+   Refitted at 15 widths on 4 Nov 2026 (e2e/chat-perf.mjs, PERF_ONLY_WIDTHS=1: a turn's real height, then paper = (turn - base - answer) / 20): the height of a card depends on how its title and abstract wrap, which
    changes in steps with the width, so one value for a range of widths was 5 to 9 percent off at 340 to 365 px (the commonest phones), at 430 to 550 px and at 700 px. Chromium's scroll anchoring hides the
    difference (nothing on screen moves), but the scroll bar changes size, and a browser without scroll anchoring would move the page by it for every reply drawn above the reader. */
-.chat-list { --cv-base: 150px; --cv-answer: 250px; --cv-paper: 366px; }
-@media (max-width: 740px) { .chat-list { --cv-base: 150px; --cv-answer: 250px; --cv-paper: 385px; } }
-@media (max-width: 650px) { .chat-list { --cv-base: 150px; --cv-answer: 265px; --cv-paper: 393px; } }
-@media (max-width: 550px) { .chat-list { --cv-base: 150px; --cv-answer: 265px; --cv-paper: 433px; } }
-@media (max-width: 420px) { .chat-list { --cv-base: 500px; --cv-answer: 360px; --cv-paper: 436px; } }
-@media (max-width: 380px) { .chat-list { --cv-paper: 452px; } }
-@media (max-width: 365px) { .chat-list { --cv-paper: 464px; } }
-@media (max-width: 350px) { .chat-list { --cv-paper: 471px; } }
-@media (max-width: 330px) { .chat-list { --cv-base: 400px; --cv-answer: 434px; --cv-paper: 530px; } }
+.chat-list { --cv-base: 150px; --cv-answer: 250px; --cv-paper: 386px; }
+@media (max-width: 740px) { .chat-list { --cv-base: 150px; --cv-answer: 250px; --cv-paper: 421px; } }
+@media (max-width: 650px) { .chat-list { --cv-base: 150px; --cv-answer: 265px; --cv-paper: 430px; } }
+@media (max-width: 550px) { .chat-list { --cv-base: 150px; --cv-answer: 265px; --cv-paper: 487px; } }
+@media (max-width: 420px) { .chat-list { --cv-base: 500px; --cv-answer: 360px; --cv-paper: 473px; } }
+@media (max-width: 380px) { .chat-list { --cv-paper: 489px; } }
+@media (max-width: 365px) { .chat-list { --cv-paper: 501px; } }
+@media (max-width: 350px) { .chat-list { --cv-paper: 505px; } }
+@media (max-width: 330px) { .chat-list { --cv-base: 400px; --cv-answer: 434px; --cv-paper: 581px; } }
 .chat-list > li.chat-a:not(.chat-idea-li) {
   contain-intrinsic-block-size: auto calc(var(--cv-base) + var(--cv-a, 0) * var(--cv-answer) + var(--cv-n, 0) * var(--cv-paper));
 }
