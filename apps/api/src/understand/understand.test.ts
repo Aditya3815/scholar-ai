@@ -237,3 +237,11 @@ describe("understandTurn: 'explain this more deeply' after an answer with two to
     expect((await turn("Explain this in detail", fixed(asked(["Transformer", "Both"])), TOPICS)).understanding?.intent).toBe("clarify");
   });
 });
+
+describe("the record after a question the assistant asked", () => {
+  const turn = (reply: string) => ({ turn: 1, user: "tell me about transformers", intent: "clarify" as const, standalone: "tell me about transformers", reply, papers: [] });
+  it("says how to read the answer only under a turn that asked one", () => {
+    expect(understandPrompt({ message: "Neural networks", ledger: [turn("asked the person: Which transformers? Choices offered: Neural networks | Electrical transformers")], year: 2026 })).toContain("answers this question");
+    expect(understandPrompt({ message: "Neural networks", ledger: [turn("Some other reply")], year: 2026 })).not.toContain("answers this question");
+  });
+});
