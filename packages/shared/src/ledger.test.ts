@@ -27,6 +27,11 @@ describe("buildLedger: one record per turn of this chat", () => {
     expect(l[1]).toMatchObject({ intent: "refine_search", standalone: "LoRA for medical VQA after 2020" });
   });
 
+  it("a reply that asked a question carries the question and the choices, so the next message can be read as its answer", () => {
+    const l = buildLedger(turn(1, "tell me about transformers", { reason: "clarify", intent: "clarify", clarify: { question: "Which transformers?", choices: ["Neural networks", "Electrical transformers"] } }));
+    expect(l[0]).toMatchObject({ user: "tell me about transformers", intent: "clarify", reply: "asked the person: Which transformers? Choices offered: Neural networks | Electrical transformers" });
+  });
+
   it("reads the intent from what the reply already says (no model): small talk is chat, the same papers are ask_results, another tool is offer_tool, an Idea Check is offer_tool", () => {
     expect(intentOf(reply("a", { reason: "small_talk" }))).toBe("chat");
     expect(intentOf(reply("a", { context: { turns: 1, intent: "same_papers", rewrote: false } }))).toBe("ask_results");

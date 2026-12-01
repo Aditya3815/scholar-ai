@@ -65,6 +65,13 @@ export function firstAuthor(authors: readonly unknown[] | undefined): string | n
 /** The first characters of what a reply said: its checked answer (without its marks), or else its background or small-talk text. Null for a reply that did not finish. */
 export function replyStart(a: AssistantMsg): string | null {
   if (a.status !== "done") return null;
+  // a reply that asked a question (clarify) has no text of its own, so the record used to show an empty reply: the model reading the next message could not know it had asked anything, nor what the
+  // choices were. What the assistant asked and offered is part of the conversation, and a message after it is read as the answer to it.
+  const c = a.clarify;
+  if (a.reason === "clarify" && c && typeof c.question === "string" && Array.isArray(c.choices)) {
+    const choices = c.choices.filter((x): x is string => typeof x === "string").map((x) => oneLine(x)).join(" | ");
+    return cutWhole(`asked the person: ${oneLine(c.question)} Choices offered: ${choices}`, LEDGER_REPLY_CHARS).trim();
+  }
   const text = a.answer && typeof a.answer.text === "string" ? a.answer.text : typeof a.general?.text === "string" ? a.general.text : "";
   return cutWhole(stripMarks(oneLine(text)).trim(), LEDGER_REPLY_CHARS).trim();
 }
