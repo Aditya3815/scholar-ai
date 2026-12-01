@@ -29,6 +29,9 @@ export type LedgerTurn = {
   short?: true;
 };
 
+/** How a reply that asked a question begins in the record (packages/shared/src/ledger.ts `replyStart`). */
+const ASKED = "asked the person:";
+
 export const LEDGER_MAX_TURNS_SENT = 40;
 /** The caps of a turn are the browser's (vocab/ledger.ts, decision 15): the same numbers on both sides. */
 const LEDGER_MAX_PAPERS = LEDGER_PAPERS;
@@ -148,6 +151,8 @@ export function renderLedger(views: readonly LedgerView[]): string {
     lines.push(`Turn ${t.turn}: user said: ${t.user}`);
     if (t.intent) lines.push(`  understood as: ${t.intent}${t.standalone ? `: ${t.standalone}` : ""}`);
     lines.push(`  reply: ${t.reply === null ? "(did not finish)" : t.reply}`);
+    // a question the assistant asked (buildLedger writes it this way): said where the model reads it, and only for such a turn, so that no other prompt changes (the recordings are keyed by prompt)
+    if (t.reply?.startsWith(ASKED)) lines.push("  note: if the next message answers this question (in the person's words or one of the choices), read it together with what this turn's user said, as ONE standalone request, and choose the intent for that whole request; do not ask again. If it is clearly something new, treat it as new.");
     for (const p of t.papers) lines.push(`  paper ${p.n}: ${p.title}${p.first_author ? `; ${p.first_author}` : ""}${p.year ? `; ${p.year}` : ""}`);
   }
   return lines.join("\n");

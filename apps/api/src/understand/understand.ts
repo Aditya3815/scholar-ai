@@ -41,7 +41,6 @@ export const UNDERSTAND_SYSTEM = [
   "ask_paper: a question about a paper the person uploaded themselves (my PDF, my uploaded paper, my workspace).",
   "offer_tool: the person wants a tool: verify (check references or citations), idea (is my idea or project new, has it been done), litscan (a literature review or literature scan of a topic).",
   "clarify: only when the message could mean very different things and guessing wrong would waste the person's time. Give one short question and 2 or 3 short choices.",
-  "When the last turn of the record is a question the assistant asked (\"asked the person: ... Choices offered: ...\"), the message is most likely the answer to it, in the person's own words or one of the choices: read it together with the request that was asked about (the user's words of that turn), write the two as ONE standalone request, and choose the intent for that whole request. Do not ask the same thing again. If the message is clearly something new, treat it as new.",
   "Fields:",
   "language: the language the reply should be in: en, hi (Devanagari) or hinglish (Hindi in Roman letters). The language of the message, unless it asks for another one (\"answer in Hindi please\" -> hi).",
   "status: one short line in that language saying what you understood, as the assistant speaking to the person (\"You want work on solar dryers after 2019\" / \"Aap 2019 ke baad solar dryers par kaam dhundh rahe ho\"). No paper names, no facts.",
