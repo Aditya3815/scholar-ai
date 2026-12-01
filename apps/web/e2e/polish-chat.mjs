@@ -3,7 +3,7 @@
 // Needs the Worker with the fake identity provider and the offline stand-ins: `npm run integration -w apps/api -- --browser` starts it.
 //   node e2e/polish-chat.mjs [baseUrl]    (default http://localhost:8788)
 // The browser is started WITH its scroll bars (Playwright hides them by default in a headless browser: a box that grows a bar would show nothing in a picture and take no room in a measurement).
-import { BASE, REFUSED_OR_BUSY, UNSTICK_ALL, axeCheck, countFailure, desk, finish, launch, ok, phone, setTheme, sleep, startIdp, watchPage } from "./lib/browser.mjs";
+import { axeCheck, BASE, countFailure, desk, finish, launch, ok, phone, pickTool, REFUSED_OR_BUSY, setTheme, sleep, startIdp, UNSTICK_ALL, watchPage } from "./lib/browser.mjs";
 
 const note = (msg) => console.log(`        ${msg}`);
 
@@ -67,10 +67,7 @@ const signedIn = async (vp, opts = {}) => {
   return { ctx, page };
 };
 const pick = async (p, name) => {
-  if (new RegExp(name).test(await p.locator(".hm-mode").innerText())) return;
-  await p.locator(".hm-mode").click();
-  await p.getByRole("menuitemradio", { name: new RegExp("^" + name) }).click();
-  await p.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+  await pickTool(p, name);
 };
 const idle = (p) => p.waitForFunction(() => !document.querySelector('.chat-turn[data-status="working"]'), null, { timeout: 30000 });
 const send = async (p, text, tool = "Search papers") => { await idle(p); if (tool) await pick(p, tool); await p.locator(".hm-input").fill(text); await p.keyboard.press("Enter"); };

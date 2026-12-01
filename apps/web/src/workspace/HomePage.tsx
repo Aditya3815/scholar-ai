@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { ArrowUp, Bookmark, CalendarRange, Check, ChevronDown, EyeOff, FileStack, Landmark, Lightbulb, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Sparkles, Square, TriangleAlert, X } from "lucide-react";
+import { ArrowUp, Bookmark, CalendarRange, Check, EyeOff, FileStack, Landmark, Lightbulb, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Sparkles, Square, TriangleAlert, X } from "lucide-react";
 import { Component, Suspense, lazy, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type Dispatch, type KeyboardEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { INDIA_SCOPE_HELP, INDIA_SCOPE_LABEL, MAX_CHAT_CHARS, MIN_IDEA_CHARS, textAttrs, yearRangeWords, type RouteMode, type SearchScope } from "@scholar/shared";
 import { useAuth } from "../lib/auth";
@@ -186,47 +186,16 @@ const greeting = (name: string | null) => {
   return first ? `${part}, ${first}` : part;
 };
 
-function ModeMenu({ tool, onChange }: { tool: Tool; onChange: (t: Tool) => void }) {
+/** The chosen tool, shown only when one was chosen by hand; pressing it gives the choice back to Auto. With Auto there is nothing to show: the pills below are the way to choose. */
+function ToolChip({ tool, onAuto }: { tool: Tool; onAuto: () => void }) {
+  if (tool === "auto") return null;
   const current = TOOLS.find((t) => t.id === tool)!;
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = refs.current.findIndex((b) => b === document.activeElement);
-    if (e.key === "ArrowDown") { e.preventDefault(); refs.current[(i + 1) % SHOWN_TOOLS.length]?.focus(); }
-    if (e.key === "ArrowUp") { e.preventDefault(); refs.current[(i - 1 + SHOWN_TOOLS.length) % SHOWN_TOOLS.length]?.focus(); }
-  };
   return (
-    <Pop
-      label="What should I do?"
-      align="start"
-      trigger={(open) => (
-        <button type="button" className="hm-mode" aria-haspopup="menu" aria-expanded={open}>
-          <current.Icon size={16} aria-hidden="true" />
-          <span>{current.name}</span>
-          <ChevronDown size={14} aria-hidden="true" />
-        </button>
-      )}
-    >
-      {(close) => (
-        <div role="menu" aria-label="What should I do?" className="hm-menu" onKeyDown={onKey}>
-          {SHOWN_TOOLS.map((t, i) => (
-            <button
-              key={t.id}
-              ref={(el) => { refs.current[i] = el; }}
-              type="button"
-              role="menuitemradio"
-              aria-checked={t.id === tool}
-              className="hm-menu-item"
-              autoFocus={t.id === tool}
-              onClick={() => { onChange(t.id); close(); }}
-            >
-              <span className="hm-menu-ico"><t.Icon size={16} aria-hidden="true" /></span>
-              <span className="hm-menu-txt"><b>{t.name}</b><small>{t.help}</small></span>
-              <Check size={16} className="hm-tick" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
-    </Pop>
+    <button type="button" className="hm-mode" title="Back to Auto" aria-label={`${current.name} is chosen. Press to go back to Auto`} onClick={onAuto}>
+      <current.Icon size={16} aria-hidden="true" />
+      <span>{current.name}</span>
+      <X size={14} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -562,7 +531,7 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
           maxLength={20000}
         />
         <div className="hm-bar">
-          <ModeMenu tool={tool} onChange={setTool} />
+          <ToolChip tool={tool} onAuto={() => { setTool("auto"); inputRef.current?.focus(); }} />
           <ChatMenu
             // what was typed stays in the box: these are a setting for the NEXT message (often the one just written, which is why the person chose "private" after typing it), not a start over
             onPrivate={() => { startPrivateChat(); window.setTimeout(() => inputRef.current?.focus(), 0); }}

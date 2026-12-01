@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { BASE, REFUSED_OR_BUSY, UNSTICK_ALL, at, axeCheck, countFailure, desk, finish, launch, noSideways, ok, setTheme, startIdp, untilInPage as until, watchPage } from "./lib/browser.mjs";
+import { at, axeCheck, BASE, countFailure, currentTool, desk, finish, launch, noSideways, ok, pickTool, REFUSED_OR_BUSY, setTheme, startIdp, UNSTICK_ALL, untilInPage as until, watchPage } from "./lib/browser.mjs";
 
 const OUT = fileURLToPath(new URL("./shots/chat-", import.meta.url));
 mkdirSync(fileURLToPath(new URL("./shots/", import.meta.url)), { recursive: true });
@@ -77,10 +77,7 @@ try {
   watch(page);
   // the tool is chosen from the mode menu (a choice that is already made stays as it is)
   const pick = async (p, name) => {
-    if (new RegExp(name).test(await p.locator(".hm-mode").innerText())) return;
-    await p.locator(".hm-mode").click();
-    await p.getByRole("menuitemradio", { name: new RegExp("^" + name) }).click();
-    await p.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+    await pickTool(p, name);
   };
   const send = async (text, { tool = "Search papers" } = {}) => {
     await page.waitForFunction(() => !document.querySelector('.chat-turn[data-status="working"]'), null, { timeout: 30000 }); // one message at a time
@@ -1957,10 +1954,7 @@ try {
     ok(!/ChatView/.test(html), "the page's first load does not name the conversation's chunk");
     const chunk = /\/assets\/ChatView-[^/]*\.js(\?.*)?$/;
     const pickIn = async (p, name) => {
-      if (new RegExp(name).test(await p.locator(".hm-mode").innerText())) return;
-      await p.locator(".hm-mode").click();
-      await p.getByRole("menuitemradio", { name: new RegExp("^" + name) }).click();
-      await p.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+      await pickTool(p, name);
     };
 
     const slow = await newCtx();
@@ -2056,7 +2050,7 @@ try {
 
   console.log("a search becomes a conversation");
   ok(await page.locator(".hm-title").isVisible() && await page.locator(".chat-list").count() === 0, "before the first message the home is as it was: the headline and the box in the middle");
-  ok(/Auto/.test(await page.locator(".hm-mode").innerText()), "the box starts in Auto");
+  ok(/Auto/.test(await currentTool(page)), "the box starts in Auto");
   const boxBefore = await page.locator(".hm-box").boundingBox();
   await send("  glaucoma   screening ");
   await page.locator(".chat-bubble").waitFor();
@@ -2477,7 +2471,7 @@ try {
   watch(ap);
   await ap.goto(BASE + "/home", { waitUntil: "networkidle" });
   await ap.locator("#hm-h").waitFor({ timeout: 20000 });
-  ok(/Auto/.test(await ap.locator(".hm-mode").innerText()), "a person who is not signed in starts in Auto too");
+  ok(/Auto/.test(await currentTool(ap)), "a person who is not signed in starts in Auto too");
   await ap.locator(".hm-input").fill("glaucoma screening");
   await ap.keyboard.press("Enter");
   await ap.locator('.chat-turn[data-status="done"]').waitFor({ timeout: 30000 });
