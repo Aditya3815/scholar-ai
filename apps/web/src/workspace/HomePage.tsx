@@ -567,6 +567,11 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
       {!framed && (
         <>
 
+      {/* the chips come right under the box (they were the last thing on the page, a screen below it on a phone): Try, then Trending when there is a fresh list */}
+      <m.div className="hm-chips" {...rise(4)}>
+        <HomeChips signedIn={signedIn} india={india} busy={busy} onTry={tryStarter} onFill={fillFromChip} />
+      </m.div>
+      <Announcer />
 
       <m.div className="hm-pills" role="group" aria-label="Choose a tool" {...rise(5)}>
         {SHOWN_TOOLS.filter((t) => t.id !== "auto").map((t) => (
@@ -577,12 +582,6 @@ export function HomePage({ query, onQuery, kept, setDraft, onOpenTool, onOpenPap
           </button>
         ))}
       </m.div>
-      {/* the chips come right under the box (they were the last thing on the page, a screen below it on a phone): Try, then Trending when there is a fresh list */}
-      <m.div className="hm-chips" {...rise(4)}>
-        <HomeChips signedIn={signedIn} india={india} busy={busy} onTry={tryStarter} onFill={fillFromChip} />
-      </m.div>
-      <Announcer />
-
 
       <m.div className="hm-cards" {...rise(6)}>
         {user ? (
