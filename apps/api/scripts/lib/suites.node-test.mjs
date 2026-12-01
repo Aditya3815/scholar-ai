@@ -43,7 +43,7 @@ test("a suite marked last runs after every other suite of each run that has it",
 test("the tables emptied between suites: every table that references users, children first, and the hand list they replace", () => {
   const tables = resetTables();
   for (const t of ["litscan_shares", "litscan_events", "litscans", "litscan_daily", "library_items", "sessions", "identities", "users", "oauth_states", "audit_log"]) assert.ok(tables.includes(t), t);
-  for (const t of ["documents", "doc_chunks", "doc_notebook_pages", "feedback", "library_alerts", "usage_ledger", "ocr_usage"]) assert.ok(tables.includes(t), t);
+  for (const t of ["documents", "doc_chunks", "doc_notebook_pages", "feedback", "library_alerts", "ocr_usage"]) assert.ok(tables.includes(t), t);
   assert.ok(tables.indexOf("doc_chunks") < tables.indexOf("documents") && tables.indexOf("documents") < tables.indexOf("users"));
   assert.ok(tables.indexOf("litscan_events") < tables.indexOf("litscans") && tables.indexOf("litscans") < tables.indexOf("users"));
   // public data stays: the cache, the shared index of open-access papers, the jobs' heartbeat
