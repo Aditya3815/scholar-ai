@@ -4,7 +4,7 @@
 //   node e2e/idea-chat.mjs [baseUrl]
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { BASE, axeCheck, countFailure, desk, finish, launch, noSideways, ok, setTheme, startIdp, untilInPage as until, watchPage } from "./lib/browser.mjs";
+import { axeCheck, BASE, countFailure, desk, finish, launch, noSideways, ok, pickTool, setTheme, startIdp, untilInPage as until, watchPage } from "./lib/browser.mjs";
 
 const OUT = fileURLToPath(new URL("./shots/idea-chat-", import.meta.url));
 mkdirSync(fileURLToPath(new URL("./shots/", import.meta.url)), { recursive: true });
@@ -18,10 +18,7 @@ const watch = (p) => watchPage(p, errors);
 const axe = (label, p) => axeCheck(p, label);
 
 async function pick(p, name) {
-  if (new RegExp(name).test(await p.locator(".hm-mode").innerText())) return;
-  await p.locator(".hm-mode").click();
-  await p.getByRole("menuitemradio", { name: new RegExp("^" + name) }).click();
-  await p.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+  await pickTool(p, name);
 }
 
 const IDEA = "My idea is to detect fraudulent invoices in small cooperative banks using graph neural networks on transaction networks, and to test the approach against public benchmark data. Is it new?";

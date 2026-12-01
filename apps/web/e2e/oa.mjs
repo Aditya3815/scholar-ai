@@ -4,7 +4,7 @@
 //   node e2e/oa.mjs [baseUrl]
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { BASE, axeCheck, countFailure, desk, finish, launch, noSideways, ok, setTheme, startIdp, watchPage } from "./lib/browser.mjs";
+import { axeCheck, BASE, countFailure, desk, finish, launch, noSideways, ok, pickTool, setTheme, startIdp, watchPage } from "./lib/browser.mjs";
 
 const OUT = fileURLToPath(new URL("./shots/oa-", import.meta.url));
 mkdirSync(fileURLToPath(new URL("./shots/", import.meta.url)), { recursive: true });
@@ -21,10 +21,7 @@ const axe = (label, p) => axeCheck(p, label);
 
 /** Chooses a tool in the mode menu of Home (a choice that is already made stays). */
 async function pick(p, name) {
-  if (new RegExp(name).test(await p.locator(".hm-mode").innerText())) return;
-  await p.locator(".hm-mode").click();
-  await p.getByRole("menuitemradio", { name: new RegExp("^" + name) }).click();
-  await p.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+  await pickTool(p, name);
 }
 async function searchOa(p) {
   await pick(p, "Search papers");

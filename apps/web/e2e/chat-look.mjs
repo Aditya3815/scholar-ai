@@ -11,7 +11,7 @@
 //   - axe in light, dark and read at 1280 and 390, no sideways scroll at 320 with Hindi, a 31-letter word and marks, targets of the rows of buttons, reduced motion.
 // Needs the Worker with the fake identity provider and the offline stand-ins: `npm run integration -w apps/api -- --browser` starts it.
 //   node e2e/chat-look.mjs [baseUrl]
-import { BASE, CHAT_STAND_IN, UNSTICK_ALL, axeViolations, countFailure, desk, finish, launch, ok, phone, sleep, startIdp } from "./lib/browser.mjs";
+import { axeViolations, BASE, CHAT_STAND_IN, countFailure, desk, finish, launch, ok, phone, pickTool, sleep, startIdp, UNSTICK_ALL } from "./lib/browser.mjs";
 
 const ORIGIN = new URL(BASE).origin;
 
@@ -412,8 +412,7 @@ try {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     await page.locator("#hm-h").waitFor({ timeout: 20000 });
     await page.evaluate(() => { window.__look = {}; });
-    await page.locator(".hm-mode").click();
-    await page.getByRole("menuitemradio", { name: /^Search papers/ }).click();
+    await pickTool(page, "Search papers");
     await page.locator(".hm-input").fill("glaucoma screening");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => !!window.__look?.emit, null, { timeout: 10000 });

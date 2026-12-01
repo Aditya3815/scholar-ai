@@ -7,7 +7,7 @@
 // Needs the Worker with the fake identity provider and the offline stand-ins: `npm run integration -w apps/api -- --browser` starts it.
 //   node e2e/typing-burst.mjs [baseUrl]    (default http://localhost:8788)
 import { SAMPLE_PAPER, makePdf } from "@scholar/test-support/make-pdf.mjs";
-import { BASE, countFailure, finish, launch, ok, sleep, startIdp } from "./lib/browser.mjs";
+import { BASE, countFailure, finish, launch, ok, pickTool, sleep, startIdp } from "./lib/browser.mjs";
 
 const CHARS = 120; // more than twice React's limit of 50
 
@@ -70,7 +70,7 @@ async function open() {
 }
 const idle = (p) => p.waitForFunction(() => !document.querySelector('.chat-turn[data-status="working"]'), null, { timeout: 30000 });
 const send = async (p, text, mode) => {
-  if (new RegExp(mode).test(await p.locator(".hm-mode").innerText()) === false) { await p.locator(".hm-mode").click(); await p.getByRole("menuitemradio", { name: new RegExp("^" + mode) }).click(); await p.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" }); }
+  await pickTool(p, mode);
   await p.locator(".hm-input").fill(text);
   await p.keyboard.press("Enter");
 };

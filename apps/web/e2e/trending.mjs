@@ -11,7 +11,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { BASE, axeCheck, countFailure, desk, finish, launch, ok, phone, setTheme, startIdp, watchPage } from "./lib/browser.mjs";
+import { axeCheck, BASE, countFailure, currentTool, desk, finish, launch, ok, phone, pickTool, setTheme, startIdp, watchPage } from "./lib/browser.mjs";
 
 const ORIGIN = new URL(BASE).origin;
 const OUT = fileURLToPath(new URL("./shots/trending-", import.meta.url));
@@ -137,10 +137,7 @@ const signIn = async (p) => {
   await p.locator("#hm-h").waitFor({ timeout: 20000 });
 };
 const pick = async (p, name) => {
-  if (new RegExp(name).test(await p.locator(".hm-mode").innerText())) return;
-  await p.locator(".hm-mode").click();
-  await p.getByRole("menuitemradio", { name: new RegExp("^" + name) }).click();
-  await p.getByRole("menu", { name: "What should I do?" }).waitFor({ state: "hidden" });
+  await pickTool(p, name);
 };
 /** Waits (in this process) until `fn()` is true. */
 const until = async (fn, ms = 20000) => { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) throw new Error("timed out waiting for " + fn.toString().slice(0, 80)); await new Promise((r) => setTimeout(r, 100)); } };
@@ -387,7 +384,7 @@ try {
     // Check references is not a search: the chip turns the tool to Auto, so that what is written is searched
     await pick(p, "Check references");
     await chips.nth(2).click();
-    ok(/Auto/.test(await p.locator(".hm-mode").innerText()), "a chip pressed while Check references is chosen gives the choice back to Auto");
+    ok(/Auto/.test(await currentTool(p)), "a chip pressed while Check references is chosen gives the choice back to Auto");
     await A.ctx.close();
   }
 
