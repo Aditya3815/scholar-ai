@@ -94,7 +94,13 @@ export const printViolations = (res) => {
 export async function axeCheck(p, label, { css, settle, said = false, inlineCites, incompleteTargetSize, context } = {}) {
   const style = css ? await p.addStyleTag({ content: css }) : null;
   if (settle) await settle(p);
-  const res = await axeViolations(p, { inlineCites, incompleteTargetSize, context });
+  let res = await axeViolations(p, { inlineCites, incompleteTargetSize, context });
+  // a colour that is read while something is still fading in is a blend, not the page's colour (a card that enters over 0.4 s read 4.08 against 4.5): when the only complaint is contrast, the page gets a moment
+  // to finish and is read again; a real contrast failure is still there the second time
+  if (res.length > 0 && res.every((v) => v.id === "color-contrast")) {
+    await p.waitForTimeout(900);
+    res = await axeViolations(p, { inlineCites, incompleteTargetSize, context });
+  }
   if (style) await style.evaluate((el) => el.remove());
   ok(res.length === 0, said ? `axe [${label}]: ${res.length ? "" : "no violations"}` : `axe [${label}]`);
   printViolations(res);
