@@ -87,20 +87,27 @@
   7. figure/table par tika hai? (haan/nahi);
   8. kitne minute lage.
 - Create: `docs/pilot/citation-audit/measure.csv`: header row exactly:
-  `student_id,field,draft_citations,refs_resolved,refs_oa_full_text,errors_found,errors_in_oa_full_text,errors_abstract_only_catchable,figure_table_claims,fixed_by_student,draft_hesitation_1to5,report_read_minutes,confusing_labels,consent_version`
+  `student_id,field,draft_citations,total_draft_citations,refs_resolved,refs_oa_full_text,errors_found,errors_in_oa_full_text,errors_abstract_only_catchable,figure_table_claims,fixed_by_student,draft_hesitation_1to5,report_read_minutes,confusing_labels,consent_version`
 - Create: `docs/pilot/citation-audit/README.md`: Stage 1 kaise chalana hai (5 students), aur Stage 2 ka pass rule exactly spec 5.1 se:
   - ≥3/5 ko asli galti;
   - jhijhak badi na ho (median `draft_hesitation_1to5` ≤3) [Claude];
   - `sum(errors_in_oa_full_text) / sum(errors_found) ≥ 0.50`.
-  - Saath mein cap ka hisaab: per-audit cap = `draft_citations` ka p90 (ceil).
+  - `sum(errors_found) < 10` ho to rule 3 "inconclusive" [owner].
+  - Recruit 7 (3 CS/AI + 2 doosre fields), poora karne ka target 5 [owner].
+  - Saath mein cap ka hisaab: per-audit cap = `total_draft_citations` ka nearest-rank p90, `min(40, p90)` jab tak 20 drafts na hon [owner].
 
-- [ ] **Step 1:** Chaaron files likhein. `measure.csv` mein sirf header ho, koi data nahi.
-- [ ] **Step 2:** Verify: `head -1 docs/pilot/citation-audit/measure.csv | tr ',' '\n' | wc -l` → `14`.
+- [ ] **Step 1:** Paanchon files likhein. `measure.csv` mein sirf header ho, koi data nahi.
+- [ ] **Step 2:** Verify: `head -1 docs/pilot/citation-audit/measure.csv | tr ',' '\n' | wc -l` → `15`.
 - [ ] **Step 3:** Verify:
   - `grep -c "citation-audit-stage1-v1" docs/pilot/citation-audit/consent.md` → ≥1.
   - `grep -in "grievance\|shikayat" docs/pilot/citation-audit/consent.md` → ≥1 line.
   - `grep -n "0.50" docs/pilot/citation-audit/README.md` mein pass rule mile.
   - `grep -inE "guarantee|pakka pakd|100%" docs/pilot/citation-audit/recruit.md` → kuch na mile.
+  - `grep -c "12 citations" docs/pilot/citation-audit/recruit.md` → ≥2 (WhatsApp aur email dono mein) [owner].
+  - `grep -c "2–3 paragraph" docs/pilot/citation-audit/recruit.md` → ≥2.
+  - `grep -c "data-usage" docs/pilot/citation-audit/consent.md` → ≥2 (English + Hinglish).
+  - `grep -ci "DOI ya title" docs/pilot/citation-audit/check-template.md` → ≥1.
+  - `grep -n "inconclusive" docs/pilot/citation-audit/README.md` aur `grep -n "min(40, p90)" docs/pilot/citation-audit/README.md` → dono milein.
 - [ ] **Step 4:** Commit: `git add docs/pilot/citation-audit && git commit -m "docs: citation audit stage 1 kit"`
 
 ### Task 1.2: Labelled record format (Stage 1 se pilot tak ek hi format)
