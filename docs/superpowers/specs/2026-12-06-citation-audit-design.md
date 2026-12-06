@@ -1,6 +1,6 @@
 # Citation Audit ("Kya mera citation sach bolta hai?"): design
 
-Date: 6 Dec 2026 · Version 4.1 · Status: **owner ne approve kiya (6 Dec 2026)**, 4 jod ke saath · Language: Hinglish
+Date: 6 Dec 2026 · Version 4.2 · Status: **owner ne approve kiya (6 Dec 2026)**; 4.2 mein gate split, figure/table rule aur drafts-target ka sudhaar · Language: Hinglish
 
 Label key: **[owner]** = owner ka faisla · **[Claude]** = Claude ki call, owner jaanch le · **[anumaan]** = verify nahi hua.
 
@@ -134,7 +134,8 @@ Yeh gate "support" aur "overstated" dono par lagta hai. "Check nahi ho paaya" ke
 | Saboot pakka nahi | Judge ka cited sentence id diye gaye passages mein nahi, ya confidence threshold se neeche |
 | Aaj ka allowance khatam | Allowance reservation fail hua |
 | Reference nahi mila | Reference resolve nahi hua, ya marker match nahi hua |
-| **Yeh baat figure ya table par tiki lagti hai** [owner] | Claim mein koi number ya statistic hai jo extracted text mein nahi milta; ya sabse kareeb passages figure/table captions hain; ya claim "Fig."/"Table" ka zikr karta hai. Detection ke rules builder tune karega. |
+| **Yeh baat figure ya table par tiki lagti hai** [owner: sirf ek rule] | Sirf tab, jab claim ka koi number ya statistic paper ke **poore** text (ya abstract) mein kisi bhi roop mein na mile, yaani "related number mila hi nahi". Normalisation: 38% = 38 percent = 0.38, 1,200 = 1200. Captions ya "Fig."/"Table" ke zikr se abstain **nahi** hoga. |
+| **Saboot pakka nahi (semantic ranking nahi chali)** [Claude] | Embedding fail hui, to retrieval sirf keywords se hua. Aise mein "nahi mila" ki jagah yeh dikhega. |
 
 - **"Support" ke liye extra shart:** ek doosri, sasti judge pass check karegi ki cited sentence mein claim ka direction (badha/ghata, haan/nahi) ulta na ho. Doosri pass fail ho to "check nahi ho paaya (saboot pakka nahi)". [Claude] Section 7 ka eval batayega ki yeh zaroori hai ya nahi.
 - **"Yeh verdict galat hai" flag:** har verdict par ek button hoga.
@@ -204,7 +205,7 @@ Yeh gate "support" aur "overstated" dono par lagta hai. "Check nahi ho paaya" ke
   - **≥120 gold-unsupported:** woh jodiyan jinka label "ulta" ya "nahi mila" hai, chahe synthetic hon ya asli. Hard gate ka denominator yahi hai.
   - ≥80 overstated [Claude]
   - **~100 support** [owner], false-alarm gate ke liye
-  - Kul ~300
+  - Kul ~300 (v4.1). Hard aur false-alarm ka evidence split (7.3) ise **~520** kar deta hai.
 
 **Shabdon ka matlab** (v3 mein "asli" do arthon mein use hua tha):
 - **gold-unsupported** = label ke hisaab se support nahi karta.
@@ -241,8 +242,10 @@ Har asli jodi ka source trace eval store mein ho.
 
 | Gate | Kya ginte hain | Seema | Pass ka matlab | Fail par |
 |---|---|---|---|---|
-| **Hard** [owner] | Gold-unsupported (ulta ya nahi-mila) ko "support" bolna. Denominator: **saari gold-unsupported jodiyan, synthetic + asli**. Asli-only number alag (7.4). | upper bound ≤5% | 120 mein ≤1 (4.56%) ya 200 mein ≤3 (4.32%) | Launch nahi, deploy blocked |
-| **False alarm** [owner] | Support wali jodi ko "ulta", "nahi mila" ya "overstated" bolna. "Check nahi ho paaya" alarm nahi gina jaata, woh coverage mein hai. | point ≤15%, **public** | ~100 support mein ≤15 | Owner ka faisla, number public |
+| **Hard**, `full_text` aur `abstract` alag [owner] | Gold-unsupported (ulta ya nahi-mila) ko "support" bolna. Denominator: **us stratum ki saari gold-unsupported jodiyan, synthetic + asli**. Asli-only number alag (7.4). | har stratum mein upper bound ≤5% | har stratum mein 120 mein ≤1 (4.56%) ya 200 mein ≤3 (4.32%) | full_text fail → launch nahi, route band. abstract fail → abstract par "support"/"overstated" nahi dikhaaye jaate, "check nahi ho paaya" dikhta hai. [Claude] |
+| **False alarm**, `full_text` aur `abstract` alag [owner] | Support wali jodi ko "ulta", "nahi mila" ya "overstated" bolna. "Check nahi ho paaya" alarm nahi gina jaata, woh coverage mein hai. | har stratum mein point ≤15%, **public** | har stratum mein ~100 support par ≤15 | Owner ka faisla, number public |
+
+**Split ka nateeja** [Claude ka hisaab]: har stratum ko apne ≥120 gold-unsupported aur ~100 support chahiye. Isliye gate set ~300 se badhkar **~520** ho jaata hai (2×120 + 2×100 + 80 overstated), aur labelling ka andaaza (7.5) usi anupaat mein badhega, lagbhag **~100–150 ghante**. Abstract jodiyan sasti hain (3–4 min), isliye badhotri doguni se kam hai.
 | **Soft** [owner] | Overstated ko "support" bolna | upper bound ≤10% | 80 mein ≤2 (8.74%) | Owner ka faisla, number public |
 | **Coverage** [owner] | OA full text wale claims mein "check nahi ho paaya" ki dar | point ≤25% | Figure/table abstain alag gina jaayega, aur uska hissa saath mein report hoga [Claude] | Owner ka faisla |
 | **Retrieval recall** [owner ne gate maanga; seema Claude ki] | Gold evidence sentence un top-K passages mein tha jo judge ko diye gaye | lower bound ≥95% | 150 mein ≤2 miss (95.27%) ya 200 mein ≤3 (95.68%) | "Poore text mein nahi mili" wala verdict band rahega. Baaki launch par asar nahi. |
@@ -267,7 +270,12 @@ Agar kisi gate class mein synthetic hissa **>30%** ho [Claude: threshold], to:
 Har eval report mein har class ka synthetic hissa likha jaayega, chahe threshold paar ho ya nahi.
 
 **Beta hatane ka raasta** [owner]:
-- Target: **~65 asli drafts**. Concierge mein ~5 drafts se ~10–20 asli unsupported milne ka andaaza hai, yaani ~1.9 per draft. Is dar par 120 asli gold-unsupported ke liye ~65 drafts lagenge. Stage 1 ka naap is dar ko update karega.
+- Target: **~65 asli drafts** (v4.1 ka hisaab galat tha; sudhaar neeche).
+  - 5 concierge drafts se ~10–20 asli unsupported ka andaaza **2–4 per draft** banta hai, 1.9 nahi.
+  - Lekin har asli unsupported gate set mein nahi jaata. Kuch tuning split mein jaate hain, aur kuch consent, gold-sentence ya label agreement ki kami se drop hote hain. [anumaan] ~half gate-usable rahenge, yaani **~1–2 gate-usable per draft**.
+  - 120 asli gold-unsupported ke liye isse ~60–120 drafts bante hain. ~65 neeche wala, optimistic hissa hai.
+  - Hard gate ab full_text aur abstract ke liye alag hai (7.3), aur har stratum ko apne 120 chahiye. Dono strata mein asli-only gate ke liye drafts ka target isse kaafi zyaada hoga.
+  - Stage 1 ka naap (`errors_found`, `errors_in_oa_full_text`) is dar ko asli number se badlega, aur tab target dobara likha jaayega. [Claude]
 - Source: Stage 2 mein opt-in **"Draft donate karein"**.
   - Yeh ek alag checkbox hai, default off, aur har audit par alag.
   - Saath mein consent text hoga: kya jaata hai (draft, reference list, verdicts), kahan jaata hai (private eval bucket, product se alag), kaun dekhta hai (sirf owner aur doosra labeller), kitne din rehta hai, aur kaise wapas liya jaaye.
