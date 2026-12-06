@@ -1,6 +1,6 @@
 # Citation Audit ("Kya mera citation sach bolta hai?"): design
 
-Date: 6 Dec 2026 · Version 3 (owner ke 4 fix + 5 jod shaamil) · Status: approval baaki · Language: Hinglish
+Date: 6 Dec 2026 · Version 4 (v3 ke baad owner ke 6 fix shaamil) · Status: approval baaki · Language: Hinglish
 
 Label key: **[owner]** = owner ka faisla · **[Claude]** = Claude ki call, owner jaanch le · **[anumaan]** = verify nahi hua.
 
@@ -61,10 +61,12 @@ Har student ke liye kya naapna hai:
 | **OA full-text coverage:** cited references mein se kitnon ka legal open-access full text mila [owner] | Stage 2 sirf OA par hai, isliye coverage kam hui to value bhi kam hogi |
 | **Student ka field** (jaise CS, biology, social science) [owner] | Coverage aur claim ke type field ke hisaab se badalte hain [anumaan] |
 | **Figure ya table par tike claims ka hissa** [owner] | Section 5.4 ka abstain kitna dikhega |
+| **Har draft mein citations ki ginti** [owner] | Per-audit cap aur daily allowance isi distribution se tay honge (section 9) |
+| **Mili asli galtiyon mein se kitnon ka full text OA tha** [owner] | Stage 2 sirf OA full text se "nahi mila" aur "overstated" pakad sakta hai. Galtiyan paywalled papers mein hon to stage 2 unhe nahi pakdega. |
 
-**Stage 2 ki shartein** [Claude, owner badal sakte hain]:
-- Kam se kam 3/5 students ko asli galti mile, aur draft dene mein badi jhijhak na ho.
-- Citations ka median OA full-text coverage ≥40% ho. Isse kam ho to stage 3 (PDF mode) ko aage laane par dobara socha jaayega.
+**Stage 2 ki shartein:**
+- Kam se kam 3/5 students ko asli galti mile, aur draft dene mein badi jhijhak na ho. [Claude]
+- **Coverage ki shart outcome se judi hai** [owner]: concierge mein mili asli galtiyon mein se kam se kam **50%** aisi hon jinka full text OA tha [Claude: seema]. Isse kam ho to stage 3 (PDF mode) ko stage 2 se pehle laane par dobara socha jaayega. Saath mein yeh bhi report ho ki kitni galtiyan sirf abstract se pakdi ja sakti thi.
 
 Consent lekar, in drafts ke citation pairs tuning set ka seed banenge (section 7).
 
@@ -78,7 +80,7 @@ Orchestration browser mein hai. Server har request ka jawab deta hai aur kuch ya
 
 1. **Input (browser).** Paragraph(s) aur reference list paste hote hain.
    - Numbered (`[3]`, `[3–5]`) aur author-year (`(Sharma et al., 2021)`) dono support honge.
-   - Ek audit mein 15 citations tak. [Claude]
+   - Ek audit mein citations ki cap Stage 1 ke naap se tay hogi: concierge drafts ki citations-per-draft distribution ka ~p90 [owner: naap se; Claude: p90]. Tab tak testing ke liye 15.
 2. **Marker → reference matching (browser).**
    - Numbered style: list ke number se.
    - Author-year: pehle author ke surname aur saal se.
@@ -157,6 +159,26 @@ Yeh gate "support" aur "overstated" dono par lagta hai. "Check nahi ho paaya" ke
 - Input hamesha POST body mein jaayega. Cloudflare invocation logs mein body ya query na jaaye, yeh dashboard mein confirm karna hai (review finding OBS / F-A13).
 - Concierge drafts ka eval store (section 7) product ka hissa nahi hai. Yeh owner ka private research data hai, students ki likhit consent ke saath.
 
+**Stage 2 launch se pehle ki privacy checklist** [owner]. Har item ka pass hona launch ki shart hai:
+
+1. **Canary-string test.**
+   - Ek draft mein ek unique string daalein, jaise `SODHSETU-CANARY-<uuid>`. Us draft ka poora audit chalaayein: claim nikaalna, har citation, combined verdict, cache-hit ka dobara run, aur ek "galat verdict" flag bina text checkbox ke.
+   - Phir string ko yahan dhoondhein, aur kahin nahi milni chahiye:
+     - D1 (poora export);
+     - R2 (sab objects, shared-report bucket ko chhodkar; share na karne par wahan bhi kuch nahi hona chahiye);
+     - KV (sab namespaces ke keys aur values);
+     - Workers logs / invocation logs / Logpush;
+     - Sentry events;
+     - AI Gateway logs.
+   - Yeh test staging par CI mein chalega. Launch se pehle ek baar production par bhi chalega. Uske baad har release par staging par.
+   - Shared report ke liye alag check: share se pehle string R2 mein nahi, share ke baad sirf us report ke object mein, aur delete ke baad kahin nahi.
+2. **AI Gateway flags.** Audit ke har naye Workers AI call (claim nikaalna, judge, direction check, combined judge, embeddings) mein `gatewayOptions()` ho, yaani `collectLog: false` aur `skipCache: true`. Yeh `apps/api/src/platform/llm/workers-ai.ts:16` mein pehle se hai. Audit ke routes ke liye bhi wahi test likha jaaye jo `workers-ai.test.ts:43` mein hai.
+3. **Sentry body scrub.** Audit ke routes ke errors mein request body, claim text aur reference list na jaayein. `monitoring/sentry.ts` ka scrub audit routes par lagta hai, iska test likha jaaye. Canary test ke dauraan jaanbujhkar ek error bhi trigger ho.
+4. **Privacy copy aur version.**
+   - Privacy page aur in-product copy mein Citation Audit ka hissa likha jaaye: kya jaata hai, kahan jaata hai, kya store nahi hota, aur Share karne par kya store hota hai.
+   - `PRIVACY_VERSION` (`packages/shared/src/legal.ts:5`, abhi `"2026-11-draft-24"`) badhaaya jaaye, taaki users naya text dekhkar dobara sweekar karein.
+   - Terms ki "uploads not shared" wali line bhi theek ho (pichhli review ka finding).
+
 ## 6. Constraints
 
 - Ek developer, Cloudflare free ya low-cost plan, aur aaj ka stack.
@@ -172,35 +194,68 @@ Yeh gate "support" aur "overstated" dono par lagta hai. "Check nahi ho paaya" ke
 
 - **Tuning set:** prompt, thresholds, top-K aur figure/table detection isi par tune honge. ~150–200 jodiyan. [Claude]
 - **Gate set:** tuning mein kabhi nahi dekha jaayega.
-  - ≥120 asli unsupported (ulta + nahi mila)
+  - **≥120 gold-unsupported:** woh jodiyan jinka label "ulta" ya "nahi mila" hai, chahe synthetic hon ya asli. Hard gate ka denominator yahi hai.
   - ≥80 overstated [Claude]
-  - ~60–80 support
-  - Kul ~260–280
+  - **~100 support** [owner], false-alarm gate ke liye
+  - Kul ~300
+
+**Shabdon ka matlab** (v3 mein "asli" do arthon mein use hua tha):
+- **gold-unsupported** = label ke hisaab se support nahi karta.
+- **asli** = synthetic nahi, kisi asli draft ya published paper se aaya.
+
+**Asli unsupported claims ke sources** [owner: wapas jode]:
+1. Concierge drafts (consent ke saath). [anumaan] 5 drafts se ~10–20 milenge.
+2. Published papers mein mile citation errors:
+   - quotation-error / citation-accuracy studies ke examples;
+   - errata aur corrections jo galat citation theek karte hain;
+   - PubPeer threads, aur peer-review comments jahan galat citation bataya gaya.
+3. Owner ke network ke aur PhD students ke drafts, consent ke saath.
+
+Har asli jodi ka source trace eval store mein ho.
 - **Retrieval-recall ke liye extra label:** har support, overstated aur ulta jodi par gold evidence sentence(s) mark honge, yaani woh line jo verdict saabit karti hai.
 - Har jodi par label ho: full text ya abstract, synthetic ya asli, aur field.
 - Labelling: owner, judge output dekhe bina. 50 claims par doosra insaan (PhD/postdoc) alag se label karega. Cohen's kappa har class ke liye report hoga. [owner]
 
 ### 7.2 Feasibility pilot (gate set banane se pehle) [owner]
 
-- Tuning set ke pehle ~60–80 labelled jodiyon par judge chalaayein, aur hard aur coverage gate wale numbers naapein.
-- Agar pilot mein unsupported par galat-support ~3 se zyaada ho per 60, ya coverage >35% ho, to gate set ka 60+ ghante ka labelling shuru na karein. Pehle judge aur retrieval theek karein. [Claude: thresholds]
+- Tuning set mein **60 gold-unsupported** jodiyan label karke judge chalaayein. Saath mein coverage aur false-alarm bhi naapein, kyunki support jodiyan bhi tuning set mein hain.
+- **Faisla** [owner]:
+
+| 60 gold-unsupported mein galat "support" | Faisla |
+|---|---|
+| **≤1** | **Go:** gate set ka labelling shuru karein |
+| **2** | **Judge sudhaarein:** prompt, threshold ya direction check badlein, phir tuning set par dobara pilot |
+| **≥3** | **Ruko:** gate set na banaayein. Approach par dobara sochein: judge model, retrieval, ya verdict set. |
+
+- Coverage ya false-alarm pilot mein gate se kaafi bahar hon (coverage >35%, false-alarm >25%), to bhi "judge sudhaarein". [Claude: seema]
 - Pilot ke numbers sirf disha batate hain, launch ke liye nahi gine jaayenge.
 
 ### 7.3 Gates (95% Clopper-Pearson)
 
 | Gate | Kya ginte hain | Seema | Pass ka matlab | Fail par |
 |---|---|---|---|---|
-| **Hard** [owner] | Ulta ya nahi-mila ko "support" bolna. Denominator: sirf asli unsupported. | upper bound ≤5% | 120 mein ≤1 (4.56%) ya 200 mein ≤3 (4.32%) | Launch nahi, deploy blocked |
+| **Hard** [owner] | Gold-unsupported (ulta ya nahi-mila) ko "support" bolna. Denominator: **saari gold-unsupported jodiyan, synthetic + asli**. Asli-only number alag (7.4). | upper bound ≤5% | 120 mein ≤1 (4.56%) ya 200 mein ≤3 (4.32%) | Launch nahi, deploy blocked |
+| **False alarm** [owner] | Support wali jodi ko "ulta", "nahi mila" ya "overstated" bolna. "Check nahi ho paaya" alarm nahi gina jaata, woh coverage mein hai. | point ≤15%, **public** | ~100 support mein ≤15 | Owner ka faisla, number public |
 | **Soft** [owner] | Overstated ko "support" bolna | upper bound ≤10% | 80 mein ≤2 (8.74%) | Owner ka faisla, number public |
 | **Coverage** [owner] | OA full text wale claims mein "check nahi ho paaya" ki dar | point ≤25% | Figure/table abstain alag gina jaayega, aur uska hissa saath mein report hoga [Claude] | Owner ka faisla |
 | **Retrieval recall** [owner ne gate maanga; seema Claude ki] | Gold evidence sentence un top-K passages mein tha jo judge ko diye gaye | lower bound ≥95% | 150 mein ≤2 miss (95.27%) ya 200 mein ≤3 (95.68%) | "Poore text mein nahi mili" wala verdict band rahega. Baaki launch par asar nahi. |
 
 ### 7.4 Synthetic-heavy gate [owner]
 
-Agar kisi gate class mein synthetic negatives ka hissa **>30%** ho [Claude: threshold], to:
-- feature aur public accuracy page par **"beta"** label lagega;
-- gate number ke saath **sirf-asli claims ka number** bhi chhapega, uski apni CI ke saath;
-- in-product **"Yeh verdict galat hai" flag** chalu rahega (section 5.4), aur flags ki weekly ginti accuracy page par dikhegi.
+**Haqeeqat:** stage 2 launch par gold-unsupported class lagbhag pakka synthetic-heavy hogi. Andaaza: 120 mein ~15 asli aur ~105 synthetic, yaani **~88% synthetic**. [owner ka andaaza; Claude sehmat]
+
+Agar kisi gate class mein synthetic hissa **>30%** ho [Claude: threshold], to:
+- **Stage 2 "beta" label ke saath launch hoga.** Yeh pakka hai, vikalp nahi. "Beta" feature par aur public accuracy page par likha jaayega.
+- Gate number ke saath **sirf-asli number** bhi chhapega. Asli jodiyan kam hongi, isliye woh number kamzor dikhega, aur use waise hi dikhaya jaayega.
+- In-product **"Yeh verdict galat hai" flag** chalu rahega (section 5.4), aur flags ki weekly ginti accuracy page par dikhegi.
+- Beta label tab hatega jab har gate class mein synthetic hissa ≤30% ho, aur asli-only hard gate bhi ≤5% upper bound par pass ho (≥120 asli gold-unsupported chahiye).
+
+**Public accuracy page par kaisa dikhega** (misaal, asli number baad mein aayenge):
+
+> **Galat "support" (hard gate), beta**
+> - Saare test claims: 120 mein 1 galat · 95% upper bound **4.6%** · inme 105 banaye gaye (synthetic) aur 15 asli drafts ya papers se
+> - Sirf asli claims: 15 mein 0 galat · 95% upper bound **21.8%** · *asli claims abhi kam hain, isliye yeh number abhi pakka nahi*
+> - Pichhle hafte users ne 3 verdicts ko "galat" flag kiya
 
 Har eval report mein har class ka synthetic hissa likha jaayega, chahe threshold paar ho ya nahi.
 
@@ -208,19 +263,20 @@ Har eval report mein har class ka synthetic hissa likha jaayega, chahe threshold
 
 | Kaam | Jodiyan | Per jodi | Ghante |
 |---|---|---|---|
-| Full-text jodi: paper mein jagah dhoondhna, verdict, gold sentence | ~350 | 8–12 min | 47–70 |
-| Abstract-only jodi | ~100 | 3–4 min | 5–7 |
-| Synthetic negatives banana | ~80 | 3 min | 4 |
+| Full-text jodi: paper mein jagah dhoondhna, verdict, gold sentence | ~370 | 8–12 min | 49–74 |
+| Abstract-only jodi | ~110 | 3–4 min | 6–7 |
+| Synthetic negatives banana | ~130 (gate ~105 + tuning ~25) | 3 min | 6–7 |
+| Asli citation errors published sources se dhoondhna | ~20–30 | 15–20 min | 5–10 |
 | Doosra labeller (50 claims) | 50 | 8–12 min | 7–10 (doosre insaan ke) |
-| **Owner kul** | | | **~55–80 ghante** |
+| **Owner kul** (gate ~300 + tuning ~180) | | | **~65–100 ghante** |
 
-Matlab part-time mein 3–5 hafte. Isi liye feasibility pilot (7.2) pehle hai.
+Matlab part-time mein 4–6 hafte. Isi liye feasibility pilot (7.2) pehle hai, aur pilot mein sirf ~60 gold-unsupported plus kuch support jodiyan lagti hain (~12–15 ghante).
 
 ### 7.6 Eval ka kharch (pichhle "<$0.50" ke andaaze ka sudhaar)
 
 - Blended dar: pichhli review ke andaaze ~$0.42 per 1M tokens (≈ $0.011 per 1k neurons) [anumaan].
 - Har jodi ~4k tokens (judge + direction check), combined judge alag.
-- **Gate set ka ek run:** ~280 × 4k ≈ 1.1–1.3M tokens ≈ **$0.50–0.60**.
+- **Gate set ka ek run:** ~300 × 4k ≈ 1.2–1.4M tokens ≈ **$0.50–0.60**.
 - **Tuning:** ~200 × 4k × ~20 iterations ≈ 16M tokens ≈ **~$7**, ek baar.
 - **Weekly gate run:** saal mein ~$30.
 - Kharch chhota hai. Asli kharch labelling ke ghante hain (7.5).
@@ -243,9 +299,12 @@ Targets owner pehle 20 drafts ke baad tay karega. Server sirf counts store karta
 ## 9. Cost aur limits (andaaza)
 
 - Ek citation ≈ 4k tokens. 12 citations ≈ 45–50k, plus combined judge.
-- **Audit ka apna allowance, chat ke 60k se alag.** [owner]
-  - Pehle 20 asli drafts par tokens, citations ki ginti aur cache hit rate naape jaayenge. Phir owner daily limit tay karega.
-  - Tab tak: internal testing ke liye 100k tokens/din per user, plus ek global daily ceiling. [Claude]
+- **Audit ka apna allowance, chat ke 60k se alag, aur citations/din mein ginaa jaayega, tokens mein nahi.** [owner] User ko yeh samajh aata hai: "aaj 30 mein se 18 citations jaanche".
+  - Stage 1 ke citations-per-draft naap se per-audit cap tay hogi (~p90, section 5.2). Daily allowance cap ka ek multiple hoga, jaise 2 × cap, taaki ek din mein ek draft aur uska sudhara hua dobara run ho sake. [Claude: multiple]
+  - Cache hit (browser mein) allowance se nahi katega.
+  - Andar se har citation ke tokens ab bhi naape jaayenge, global AI ceiling (S3) aur cost dashboard ke liye. Stage 2 ke pehle 20 drafts ke naap se tokens-per-citation confirm hoga.
+  - Tab tak testing ke liye: 15 citations per audit, 30 citations/din per user, aur ek global daily ceiling. [Claude]
+- Combined verdict (multi-citation claim) ek alag citation nahi gina jaayega. [Claude]
 - Allowance atomic reservation se katega, har citation se pehle. Abort ya timeout par anumaanit tokens kaate jaayenge, 0 nahi.
 
 ## 10. Debuggability
@@ -256,7 +315,7 @@ Targets owner pehle 20 drafts ke baad tay karega. Server sirf counts store karta
 
 ## 11. Owner ke khule sawaal
 
-- Audit ki daily limit (20 drafts ke naap ke baad).
+- Per-audit cap aur citations/din (Stage 1 ke naap ke baad).
 - Growth metrics ke targets (20 drafts ke baad).
 - "Poore text mein nahi mili" verdict kab chalu ho (retrieval-recall gate pass hone ke baad).
 
