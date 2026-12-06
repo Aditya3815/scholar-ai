@@ -1,6 +1,6 @@
 # Citation Audit ("Kya mera citation sach bolta hai?"): design
 
-Date: 6 Dec 2026 · Version 4 (v3 ke baad owner ke 6 fix shaamil) · Status: approval baaki · Language: Hinglish
+Date: 6 Dec 2026 · Version 4.1 · Status: **owner ne approve kiya (6 Dec 2026)**, 4 jod ke saath · Language: Hinglish
 
 Label key: **[owner]** = owner ka faisla · **[Claude]** = Claude ki call, owner jaanch le · **[anumaan]** = verify nahi hua.
 
@@ -151,6 +151,12 @@ Yeh gate "support" aur "overstated" dono par lagta hai. "Check nahi ho paaya" ke
   - Default expiry 30 din hai, aur Priya kabhi bhi delete kar sakti hai. [Claude]
   - Share se pehle ek line dikhegi: "Is report mein aapka draft text hai. Link wala koi bhi ise padh sakta hai."
 - Account delete hone par shared reports bhi delete hongi. Iska test account-erase suite mein jodna hoga.
+- **Source lines ki seema aur license** [owner ne maanga; seema Claude ki]:
+  - Har verdict ke saath paper ka license type dikhega (jaise CC BY, CC BY-NC, CC0, "publisher licence / pata nahi"), open-access metadata se.
+  - CC BY / CC0: har verdict par zyaada se zyaada 2 source sentences.
+  - Baaki ya pata nahi: 1 sentence, ≤40 shabd, aur DOI link.
+  - Ek report mein ek paper se kul ≤300 shabd.
+  - Yeh seema sirf shared report par hai. Priya ki apni screen par bhi wahi lines hain jo judge ne cite ki, usse zyaada nahi.
 
 ### 5.6 Privacy
 
@@ -178,6 +184,7 @@ Yeh gate "support" aur "overstated" dono par lagta hai. "Check nahi ho paaya" ke
    - Privacy page aur in-product copy mein Citation Audit ka hissa likha jaaye: kya jaata hai, kahan jaata hai, kya store nahi hota, aur Share karne par kya store hota hai.
    - `PRIVACY_VERSION` (`packages/shared/src/legal.ts:5`, abhi `"2026-11-draft-24"`) badhaaya jaaye, taaki users naya text dekhkar dobara sweekar karein.
    - Terms ki "uploads not shared" wali line bhi theek ho (pichhli review ka finding).
+   - **Copy mein sirf wahi likha jaaye jo hamare control mein hai** [owner]. Jaise "hum aapka draft store nahi karte", "har model call par logging aur caching band hai", aur "public indexes ko sirf reference ki details jaati hain". Cloudflare apne system mein kya karta hai, us par hum guarantee nahi dete. Uske liye copy Cloudflare ke Workers AI terms ka link deti hai aur unki baat apne shabdon mein bataati hai. "Koi kabhi nahi dekh sakta" jaisi line nahi likhi jaayegi.
 
 ## 6. Constraints
 
@@ -259,6 +266,22 @@ Agar kisi gate class mein synthetic hissa **>30%** ho [Claude: threshold], to:
 
 Har eval report mein har class ka synthetic hissa likha jaayega, chahe threshold paar ho ya nahi.
 
+**Beta hatane ka raasta** [owner]:
+- Target: **~65 asli drafts**. Concierge mein ~5 drafts se ~10–20 asli unsupported milne ka andaaza hai, yaani ~1.9 per draft. Is dar par 120 asli gold-unsupported ke liye ~65 drafts lagenge. Stage 1 ka naap is dar ko update karega.
+- Source: Stage 2 mein opt-in **"Draft donate karein"**.
+  - Yeh ek alag checkbox hai, default off, aur har audit par alag.
+  - Saath mein consent text hoga: kya jaata hai (draft, reference list, verdicts), kahan jaata hai (private eval bucket, product se alag), kaun dekhta hai (sirf owner aur doosra labeller), kitne din rehta hai, aur kaise wapas liya jaaye.
+  - Consent ka version store hoga, aur user kabhi bhi donation wapas le sakta hai.
+  - Goal 4 ("server par draft ka kuch store nahi hota") ka yeh doosra, saaf likha apvaad hai, Share ke alawa.
+  - Canary test mein ek alag case: donate off ho to string kahin nahi milni chahiye, aur donate on ho to sirf eval bucket mein.
+
+**Accuracy page par precision kaise dikhe** [owner]:
+- Gate set mein unsupported jodiyan jaanbujhkar zyaada hain, isliye wahan precision ("jab system ne 'galat' kaha, kitni baar sach mein galat tha") asli use se kahin zyaada dikhega. Owner ka misaal: gate set par ~92%, asli prevalence par ~51%.
+- Isliye page par **gate set ka raw precision nahi dikhaya jaayega**. Do mein se ek hoga:
+  - (a) precision ko asli prevalence par reweight karke dikhaya jaaye, jahan prevalence concierge aur donated drafts se naapi gayi ho, uski CI ke saath; ya
+  - (b) sirf recall (galat citations mein se kitne pakde) aur false-alarm (sahi citations par kitne alarm) dikhaaye jaayein.
+- Jab tak asli prevalence ka naap kam se kam ~30 drafts par na ho, (b) hi chalega. [Claude: 30]
+
 ### 7.5 Labelling ka ghanta-andaaza [Claude, anumaan]
 
 | Kaam | Jodiyan | Per jodi | Ghante |
@@ -303,7 +326,8 @@ Targets owner pehle 20 drafts ke baad tay karega. Server sirf counts store karta
   - Stage 1 ke citations-per-draft naap se per-audit cap tay hogi (~p90, section 5.2). Daily allowance cap ka ek multiple hoga, jaise 2 × cap, taaki ek din mein ek draft aur uska sudhara hua dobara run ho sake. [Claude: multiple]
   - Cache hit (browser mein) allowance se nahi katega.
   - Andar se har citation ke tokens ab bhi naape jaayenge, global AI ceiling (S3) aur cost dashboard ke liye. Stage 2 ke pehle 20 drafts ke naap se tokens-per-citation confirm hoga.
-  - Tab tak testing ke liye: 15 citations per audit, 30 citations/din per user, aur ek global daily ceiling. [Claude]
+  - Tab tak testing ke liye: 15 citations per audit aur 30 citations/din per user. [Claude]
+- **Global daily ceiling: Citation Audit ke liye $5/din Workers AI kharch** [owner ne number maanga; Claude ka number]. Yeh ~12M tokens hai, yaani ~3,000 citations/din (~4k tokens/citation aur ~$0.42/M ke andaaze par). Ceiling chhoone par naye audit "check nahi ho paaya (aaj ki seema poori)" dikhayenge, aur owner ko alert jaayega. Number ek switch hai, deploy ke bina badla ja sakta hai.
 - Combined verdict (multi-citation claim) ek alag citation nahi gina jaayega. [Claude]
 - Allowance atomic reservation se katega, har citation se pehle. Abort ya timeout par anumaanit tokens kaate jaayenge, 0 nahi.
 
