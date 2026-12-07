@@ -261,8 +261,15 @@
 
 ### Task 2.4: Pilot harness (private data, live model)
 
+**Kaun chalayega** [owner]: harness (`eval:audit-pilot`) aur gate job (Task 3.10) **owner khud apne terminal se chalayega, kabhi kisi AI agent session se nahi.**
+- Wajah: opt-in students ke sentences records aur `ModelLayer` recordings mein hote hain.
+- Agent is task ka **code** likh sakta hai aur use banaayi hui (synthetic) misaal par smoke-test kar sakta hai (Step 5). Lekin `AUDIT_EVAL_DIR` ka asli data kabhi nahi padhega, na chalayega.
+- Yahi baat Task 3.10 ke gate Workflow par bhi lagu hai: use owner admin route se trigger karta hai, aur uske nateeje sirf ids aur counts ke roop mein dekhe jaate hain.
+
 **Files:**
 - Create: `apps/api/eval/audit-pilot.eval.ts`
+- Create: `apps/api/src/audit/report.ts`
+- Test: `apps/api/src/audit/report.test.ts`. Yeh normal unit test hai, CI mein chalta hai, aur isme koi private data nahi.
 - Modify: `apps/api/package.json`: script `"eval:audit-pilot": "vitest run -c vitest.eval.config.ts eval/audit-pilot.eval.ts"`
 - Modify: `.gitignore`: `audit-eval/` aur `*.audit-recorded.json.gz`
 
@@ -271,17 +278,35 @@
 - Produces:
   - Console report.
   - `$AUDIT_EVAL_DIR/pilot-<date>.json` = `{ decision, counts: GateCounts, perRecord: { id, label, verdict, reason, recallHit }[] }`. Isme claim text nahi hoga.
+  - `report.ts` [owner: output mein sirf ids aur counts]:
+    - `formatPilotReport(r: { decision: string; counts: GateCounts; perRecord: { id: string; label: AuditLabel; verdict: AuditVerdict; reason: CannotCheckReason | null; recallHit: boolean }[] }): string`
+    - `safeErrorLine(recordId: string, e: unknown): string` = `"<recordId>: <ErrorName>"`. Error ka `message`, `cause`, stack aur model ka raw output kabhi nahi, kyunki model errors mein passage ya claim ka text ho sakta hai.
+    - Harness ka har `console.log` / `console.error` sirf in do functions se jaata hai.
 
-- [ ] **Step 1:** Ek failing check likhein: `AUDIT_EVAL_DIR` set na ho to `describe.skip` aur console mein "AUDIT_EVAL_DIR not set: nothing run". CI mein yeh skip hi hona chahiye.
-- [ ] **Step 2:** `npm run eval:audit-pilot` (bina env) → "skipped" dikhe, exit 0.
-- [ ] **Step 3:** Harness likhein.
+- [ ] **Step 1: Failing test, output mein text nahi** (`report.test.ts`) [owner]:
+  - `it("never prints claim or paper text in the report")`:
+    - 3 records banaayein jinke `claim`, `paper.title`, `paper.abstract`, `pages[].text` aur `goldQuotes` mein canary strings hon (`CANARY-CLAIM`, `CANARY-TITLE`, `CANARY-ABS`, `CANARY-PAGE`, `CANARY-GOLD`).
+    - `formatPilotReport` ka output kisi canary ko na rakhe, lekin teeno record ids aur counts rakhe.
+  - `it("prints only id and error name for a failure")`:
+    - `safeErrorLine("r2", Object.assign(new Error("judge said: CANARY-PAGE …"), { name: "SchemaError", cause: "CANARY-CLAIM" }))` → exactly `"r2: SchemaError"`.
+    - Non-Error value (string `"CANARY-CLAIM"`) → `"r2: UnknownError"`.
+  - `it("the harness routes all console output through report.ts")`:
+    - `audit-pilot.eval.ts` ke source mein `console.` ke saare istemaal sirf `formatPilotReport` ya `safeErrorLine` ke result par hon.
+    - Test file ka text padhkar regex se jaanche: `/console\.(log|error|warn|info)\((?!formatPilotReport|safeErrorLine)/` → koi match nahi.
+- [ ] **Step 2:** `cd apps/api && npx vitest run src/audit/report.test.ts` → FAIL (module missing).
+- [ ] **Step 3:** `report.ts` likhein. → Step 2 ki command PASS.
+- [ ] **Step 4:** Ek failing check likhein: `AUDIT_EVAL_DIR` set na ho to `describe.skip` aur console mein "AUDIT_EVAL_DIR not set: nothing run". CI mein yeh skip hi hona chahiye. Phir `npm run eval:audit-pilot` (bina env) → "skipped" dikhe, exit 0.
+- [ ] **Step 5:** Harness likhein.
   - Records `split === "tuning"` filter hon.
   - Har record: pages → `chunksFromPages` → embed → `retrieveForClaim` → `judgeCitation`.
   - `recallHit` = koi `goldQuote` kisi bheje gaye passage mein substring ho.
   - Counts → `pilotDecision`.
   - `ModelLayer` ki recording file `$AUDIT_EVAL_DIR/pilot.audit-recorded.json.gz` mein ho, repo mein kabhi nahi.
-- [ ] **Step 4:** Smoke: `docs/pilot/citation-audit/record-format.md` ki banaayi hui misaal se 3-line JSONL temp dir mein banaayein → `AUDIT_EVAL_DIR=/tmp/x EVAL_MODE=record npm run eval:audit-pilot` → report chhape aur `pilot-*.json` bane. `git status` mein koi nayi file na dikhe.
-- [ ] **Step 5:** Commit: `feat(audit): private pilot harness`
+  - Har error `safeErrorLine` se chhape. Ek record fail ho to baaki chalte rahein.
+- [ ] **Step 6:** Smoke, sirf banaaye hue text se: `docs/pilot/citation-audit/record-format.md` ki misaal se 3-line JSONL temp dir mein banaayein, aur ek record ke claim mein `CANARY-SMOKE` daalein → `AUDIT_EVAL_DIR=/tmp/x EVAL_MODE=record npm run eval:audit-pilot > /tmp/x/out.txt 2>&1` → report chhape aur `pilot-*.json` bane. Phir:
+  - `grep -c CANARY-SMOKE /tmp/x/out.txt /tmp/x/pilot-*.json` → dono mein `0`;
+  - `git status` mein koi nayi file na dikhe.
+- [ ] **Step 7:** Commit: `feat(audit): private pilot harness`
 
 **Part 2 khatam: owner ka checkpoint.** Yeh **Stage 1 pass hone ke baad** hi hoga [owner]. Owner ~60 gold-unsupported, ~15 adversarial aur kuch support tuning jodiyan label karta hai aur harness chalata hai:
 - `go` → gate set ka labelling.
