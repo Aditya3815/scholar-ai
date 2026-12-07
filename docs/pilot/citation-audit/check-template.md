@@ -8,6 +8,9 @@ Agar student ne accuracy test ke liye tick kiya hai, to har bhara block baad mei
 
 - Student ka claim, sentence, paragraph, ya uska paraphrase **Sodhsetu ke kisi bhi tool mein paste nahi hoga**. Search, chat, Check references, Idea Check, Ask this paper, sab par yeh lagu hai. Kisi doosre online tool ya AI (ChatGPT, Google, translator) mein bhi nahi.
 - Tools mein sirf cited paper ka **DOI ya title** jaata hai. Student ki reference list ki poori line bhi nahi, kyunki usme note ya unpublished jaankari ho sakti hai.
+- **Claude, ChatGPT, Gemini ya kisi bhi AI chat ya assistant mein student ka draft, paragraph ya sentence paste nahi hoga.** Yeh niyam formatting, translation aur "jaldi summary" jaise kaamon par bhi lagu hai.
+- **`AUDIT_EVAL_DIR` kisi AI tool ke access mein nahi hoga.** Is folder ko AI coding assistant, AI-enabled editor/IDE, AI file-search ya kisi bhi cloud AI sync mein na jodein, aur ise kisi AI agent ke working folder ke andar na rakhein.
+- Apvaad sirf ek hai: jin students ne consent mein vaikalpik box tick kiya hai, unke pairs baad mein pilot harness ke zariye Sodhsetu ke automatic checker (Cloudflare Workers AI) se guzarte hain. Uske alawa koi AI nahi.
 - Ask this paper mein claim ya uske shabdon wala sawaal nahi poochha jaayega. Paper khud padhein, ya PDF mein apne computer par Ctrl+F karein.
 - Consent aur recruiting message mein likha wada ("Sodhsetu ke servers par nahi", "kisi online tool ya AI mein nahi") isi niyam par tika hai. Ek baar bhi niyam tootne par us student ko batana hoga.
 

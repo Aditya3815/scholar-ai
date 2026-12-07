@@ -18,15 +18,16 @@ I check, by hand, whether each cited paper says what your sentence says it says.
 
 **Where your text is kept**
 - In my private folder on my own computer, outside the Sodhsetu code repository.
-- **Your sentences never go into Sodhsetu or any other online tool or AI.** To find and open a cited paper, I enter only that paper's DOI or title into Sodhsetu's tools. I then read the paper myself and compare it with your sentence by hand.
+- **Your sentences never go into Sodhsetu or any other online tool or AI (unless you tick the optional box below).** To find and open a cited paper, I enter only that paper's DOI or title into Sodhsetu's tools. I then read the paper myself and compare it with your sentence by hand.
 - Your text is not stored on Sodhsetu's servers or databases, not published, and not used to train any AI model.
-- Sodhsetu's AI features run on Cloudflare Workers AI. Cloudflare explains how it handles data here: https://developers.cloudflare.com/workers-ai/platform/data-usage/. That is Cloudflare's policy, not something I control. Under the rule above, your sentences are never sent there.
+- Sodhsetu's AI features run on Cloudflare Workers AI. Cloudflare explains how it handles data here: https://developers.cloudflare.com/workers-ai/platform/data-usage/. That is Cloudflare's policy, not something I control. Under the rule above, your sentences are never sent there unless you tick the optional box.
 
 **Who sees it**
 Only me, and at most one other researcher (a PhD scholar or postdoc) who checks my labels. Both of us keep it private.
 
 **How long**
-12 months, or until you ask me to delete it, whichever comes first.
+- Your paragraphs, reference list and my notes: 12 months, or until you ask me to delete them, whichever comes first.
+- If you tick the optional box: the citation pairs covered by it are kept for 3 years, or until you ask me to delete them, whichever comes first.
 
 **How to withdraw**
 - Email me (address below) at any time, with no reason needed.
@@ -40,7 +41,10 @@ Only me, and at most one other researcher (a PhD scholar or postdoc) who checks 
 (If neither is true, please remove that part before sending, or don't take part.)
 
 **Optional: use in an accuracy test** (tick only if you agree)
-- [ ] My citation pairs (my sentence + the cited paper + my label) may be kept in a private accuracy test set, used to measure how often an automatic checker gets things wrong. They will never be published with my text or my name.
+- [ ] My citation pairs (my sentence + the cited paper + my label) may be kept in a private accuracy test set, used to measure how often an automatic checker gets things wrong.
+  - **This means my sentences will later be sent through Sodhsetu's automatic checker,** which runs on Cloudflare Workers AI (data-usage policy: https://developers.cloudflare.com/workers-ai/platform/data-usage/).
+  - These pairs are kept for 3 years, or until I ask for them to be deleted.
+  - They will never be published with my text or my name.
 
 **Questions or complaints (grievance)**
 - Contact: Aditya Tiadi, `<owner email>`.
@@ -63,15 +67,16 @@ Main haath se jaanchta hoon ki har cited paper wahi kehta hai ya nahi jo aapka s
 
 **Aapka text kahan rahega**
 - Mere apne computer ke private folder mein, Sodhsetu ke code repository se bahar.
-- **Aapke sentences Sodhsetu ya kisi bhi online tool ya AI mein nahi jaate.** Cited paper dhoondhne aur kholne ke liye main Sodhsetu ke tools mein sirf us paper ka DOI ya title daalta hoon. Phir paper khud padhkar aapke sentence se haath se milata hoon.
+- **Aapke sentences Sodhsetu ya kisi bhi online tool ya AI mein nahi jaate (jab tak aap neeche ka vaikalpik box tick na karein).** Cited paper dhoondhne aur kholne ke liye main Sodhsetu ke tools mein sirf us paper ka DOI ya title daalta hoon. Phir paper khud padhkar aapke sentence se haath se milata hoon.
 - Aapka text Sodhsetu ke servers ya database mein store nahi hota, publish nahi hota, aur kisi AI model ko train karne mein use nahi hota.
-- Sodhsetu ke AI features Cloudflare Workers AI par chalte hain. Cloudflare data kaise sambhalta hai, yeh yahan likha hai: https://developers.cloudflare.com/workers-ai/platform/data-usage/. Yeh Cloudflare ki policy hai, mere control mein nahi. Upar wale niyam ke kaaran aapke sentences wahan kabhi nahi jaate.
+- Sodhsetu ke AI features Cloudflare Workers AI par chalte hain. Cloudflare data kaise sambhalta hai, yeh yahan likha hai: https://developers.cloudflare.com/workers-ai/platform/data-usage/. Yeh Cloudflare ki policy hai, mere control mein nahi. Upar wale niyam ke kaaran aapke sentences wahan tab tak nahi jaate jab tak aap vaikalpik box tick na karein.
 
 **Kaun dekhta hai**
 Sirf main, aur zyaada se zyaada ek aur researcher (PhD scholar ya postdoc), jo mere labels jaanchta hai. Hum dono ise private rakhte hain.
 
 **Kitne din**
-12 mahine, ya jab tak aap delete karne ko na kahein. Jo pehle ho.
+- Aapke paragraphs, reference list aur mere notes: 12 mahine, ya jab tak aap delete karne ko na kahein. Jo pehle ho.
+- Agar aap vaikalpik box tick karte hain: us box mein shaamil citation pairs 3 saal tak, ya jab tak aap delete karne ko na kahein. Jo pehle ho.
 
 **Wapas kaise lein**
 - Kabhi bhi mujhe email karein (address neeche), koi wajah batane ki zaroorat nahi.
@@ -85,7 +90,10 @@ Sirf main, aur zyaada se zyaada ek aur researcher (PhD scholar ya postdoc), jo m
 (Agar dono mein se koi sach nahi, to bhejne se pehle woh hissa hata dein, ya study mein shaamil na hon.)
 
 **Vaikalpik: accuracy test mein use** (tick tabhi karein jab aap sahmat hon)
-- [ ] Mere citation pairs (mera sentence + cited paper + mera label) ek private accuracy test set mein rakhe ja sakte hain. Isse naapa jaayega ki ek automatic checker kitni baar galat hota hai. Yeh kabhi mere text ya naam ke saath publish nahi honge.
+- [ ] Mere citation pairs (mera sentence + cited paper + mera label) ek private accuracy test set mein rakhe ja sakte hain. Isse naapa jaayega ki ek automatic checker kitni baar galat hota hai.
+  - **Iska matlab hai ki baad mein mere sentences Sodhsetu ke automatic checker se guzaare jaayenge,** jo Cloudflare Workers AI par chalta hai (data-usage policy: https://developers.cloudflare.com/workers-ai/platform/data-usage/).
+  - Yeh pairs 3 saal tak, ya jab tak main delete karne ko na kahoon, rakhe jaayenge.
+  - Yeh kabhi mere text ya naam ke saath publish nahi honge.
 
 **Sawaal ya shikayat (grievance)**
 - Sampark: Aditya Tiadi, `<owner email>`.
