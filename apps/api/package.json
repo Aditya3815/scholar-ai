@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "vitest run -c vitest.eval.config.ts",
+    "eval:audit-pilot": "vitest run --silent=false -c vitest.eval.config.ts eval/audit-pilot.eval.ts",
     "eval:record": "node eval/run.mjs record",
     "integration": "node scripts/integration.mjs",
     "eval:live": "node eval/run.mjs live",

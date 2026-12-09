@@ -24,3 +24,7 @@ apps/web/public/pdfjs/
 .claude/
 test_sample_papers/
 test_scans/
+
+# Citation Audit pilot: private students' pairs and model recordings (design 7.2). Never in the repository.
+audit-eval/
+*.audit-recorded.json.gz
