@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { requireUser, type Door } from "../auth/service";
+import { AUDIT_VERDICTS, type AuditVerdict } from "@scholar/shared";
 import { oaService } from "../oa/service";
 import { allows } from "../ratelimit";
 import { readReference, verifyReferenceService } from "../references/service";
@@ -13,6 +14,7 @@ import { deny } from "../problem";
 import { ClaimSpanError, MAX_MARKERS, MAX_PARAGRAPH_CHARS, extractClaimSpans, type Span } from "./claims";
 import { auditOnFor, auditSwitchedOn } from "./flag";
 import { checkCitation } from "./check";
+import { MAX_PARTS, MAX_SENTENCES_PER_PART, MIN_PARTS, combineCitations, type CombinePart } from "./combine";
 import { dailyCeilingUsd } from "./allowance";
 import { readGate } from "./gate";
 
@@ -77,6 +79,13 @@ auditRoutes.post("/claims", async (c) => {
   }
 });
 
+/** The paper a reference names: only when the reference check verified it to be that paper (a near miss, "mismatch", is a different paper). Only the reference's own words leave for the public sources. */
+async function resolveReference(env: Parameters<typeof verifyReferenceService>[0], text: string): Promise<{ ref: { doi: string }; retracted: boolean } | null> {
+  const { result } = await verifyReferenceService(env, text);
+  const doi = result.status === "verified" ? result.match?.doi : null;
+  return doi ? { ref: { doi }, retracted: result.retracted === true } : null;
+}
+
 /** The longest claim a check takes: a sentence or two. The browser sends the span it got from /claims. */
 const MAX_CLAIM_CHARS = 1500;
 const MAX_CHECK_BODY_BYTES = 16 * 1024;
@@ -117,12 +126,7 @@ auditRoutes.post("/check", async (c) => {
         db: c.env.DB,
         userId: user.id,
         day: new Date().toISOString().slice(0, 10),
-        resolveReference: async (text) => {
-          // a reference names a paper only when it was verified to be that paper: a near miss ("mismatch") is a different paper
-          const { result } = await verifyReferenceService(c.env, text);
-          const doi = result.status === "verified" ? result.match?.doi : null;
-          return doi ? { ref: { doi }, retracted: result.retracted === true } : null;
-        },
+        resolveReference: (text) => resolveReference(c.env, text),
         readPaper: (paperRef, key) => oaService.readPaperForCheck(c.env, { userId: user.id, ref: paperRef, key, deps }),
         embed: deps.embedder ?? null,
         judge: modelFor(deps, PROFILES.auditJudge, user.id, c.req.raw.signal),
@@ -141,5 +145,66 @@ auditRoutes.post("/check", async (c) => {
     // by the error's name only: the text of an error can hold the claim
     console.error(JSON.stringify({ level: "error", msg: "audit_check_failed", error: e instanceof Error ? e.name : "unknown" }));
     return deny(c, 502, "check_failed", "That citation could not be checked just now", "Please try again in a moment.");
+  }
+});
+
+/** The parts of a combine request, or null: 2 to 6 parts, each a reference to check, up to 6 sentence ids, and the verdict the single check gave. */
+function readParts(raw: unknown): CombinePart[] | null {
+  if (!Array.isArray(raw) || raw.length < MIN_PARTS || raw.length > MAX_PARTS) return null;
+  const out: CombinePart[] = [];
+  for (const p of raw) {
+    const o = (p ?? {}) as { reference?: unknown; sentenceIdx?: unknown; verdict?: unknown };
+    const ref = readReference(o.reference);
+    if (!ref.ok) return null;
+    if (!Array.isArray(o.sentenceIdx) || o.sentenceIdx.length > MAX_SENTENCES_PER_PART || !o.sentenceIdx.every((i) => Number.isInteger(i) && i >= 0 && i <= 100_000)) return null;
+    if (typeof o.verdict !== "string" || !(AUDIT_VERDICTS as readonly string[]).includes(o.verdict)) return null;
+    out.push({ reference: ref.text, sentenceIdx: o.sentenceIdx as number[], verdict: o.verdict as AuditVerdict });
+  }
+  return out;
+}
+
+/**
+ * A claim that cites several papers: do they together support all of it? { claim, parts: [{ reference, sentenceIdx, verdict }] } -> { line }. The sentences are fetched again from the public
+ * papers by their ids; the claim is sent to the private model only. It takes no allowance (each part was counted when it was checked) but stops at the day's ceiling.
+ */
+auditRoutes.post("/combine", async (c) => {
+  const door = await requireUser(c, DOOR);
+  if (door instanceof Response) return door;
+  const user = door.user;
+  if (!(await auditOnFor(c.env, user.id))) return notFound(c);
+
+  const gate = await readGate(c.env, AUDIT_JUDGE_VERSION);
+  if (!gate.open) return deny(c, 503, "audit_gate", "Citation checking is not open yet", "It opens when its accuracy has been measured. Please try again later.");
+  if (c.env.AUDIT_LIMITER && !(await allows(c.env.AUDIT_LIMITER, `u:${user.id}`))) {
+    c.header("Retry-After", "60");
+    return deny(c, 429, "rate_limited", "Too many citations at once", "Please wait a minute and try again.");
+  }
+
+  const read = await readJson(c, MAX_CHECK_BODY_BYTES * 2);
+  if (read.tooLarge) return deny(c, 413, "too_big", "That is too long to check", `A claim may be ${MAX_CLAIM_CHARS} characters.`);
+  const body = read.value as { claim?: unknown; parts?: unknown } | null;
+  const claim = typeof body?.claim === "string" ? body.claim.replace(/\s+/g, " ").trim() : "";
+  if (claim.length < 3) return deny(c, 400, "invalid_request", "Send the claim to check", "Send { claim: string, parts: { reference, sentenceIdx, verdict }[] }.");
+  if (claim.length > MAX_CLAIM_CHARS) return deny(c, 413, "too_big", "That claim is too long", `A claim may be ${MAX_CLAIM_CHARS} characters.`);
+  const parts = readParts(body?.parts);
+  if (!parts) return deny(c, 400, "invalid_request", "The parts do not fit", `Send ${MIN_PARTS} to ${MAX_PARTS} parts, each with a reference, up to ${MAX_SENTENCES_PER_PART} sentence ids and a verdict.`);
+
+  const deps = depsOf(c);
+  try {
+    const out = await combineCitations(
+      {
+        db: c.env.DB,
+        day: new Date().toISOString().slice(0, 10),
+        ceilingUsd: dailyCeilingUsd(c.env),
+        resolveReference: (text) => resolveReference(c.env, text),
+        readPaper: (paperRef, key) => oaService.readPaperForCheck(c.env, { userId: user.id, ref: paperRef, key, deps }),
+        judge: modelFor(deps, PROFILES.auditJudge, user.id, c.req.raw.signal),
+      },
+      { claim, parts },
+    );
+    return c.json(out);
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", msg: "audit_combine_failed", error: e instanceof Error ? e.name : "unknown" }));
+    return deny(c, 502, "check_failed", "Those citations could not be checked together just now", "Please try again in a moment.");
   }
 });

@@ -273,3 +273,55 @@ describe("POST /api/v1/audit/check: what is kept", () => {
     expect(sent.filter((x) => x.includes(CANARY))).toEqual([]);
   });
 });
+
+describe("POST /api/v1/audit/combine", () => {
+  const PARTS = [
+    { reference: REFERENCE, sentenceIdx: [1000], verdict: "support" },
+    { reference: "Ioffe S. (2015) Batch normalization. ICML.", sentenceIdx: [1000], verdict: "support" },
+  ];
+  const combine = (o: Opts = {}) => post({ audit: "on", path: "/combine", extraEnv: GATE_OPEN, body: { claim: CLAIM, parts: PARTS }, ...o });
+  const together = (say: unknown) => {
+    svc.verify = verified;
+    svc.paper = abstractPaper;
+    svc.judge = async () => ({ json: say, model: "m" });
+  };
+  it("does not exist while AUDIT is off, and is closed to the signed-out and to a closed gate", async () => {
+    expect((await combine({ audit: "off" })).status).toBe(404);
+    expect((await combine({ signedIn: false })).status).toBe(401);
+    expect((await combine({ extraEnv: {} })).json?.type).toBe("audit_gate");
+  });
+  it("answers the line the reading gives", async () => {
+    together({ together: "full", confidence: 0.9 });
+    expect((await combine()).json).toEqual({ line: "together_support" });
+    together({ together: "partial", confidence: 0.9 });
+    expect((await combine()).json).toEqual({ line: "together_not_full" });
+  });
+  it("refuses a body it cannot use", async () => {
+    const one = [PARTS[0]];
+    const seven = Array.from({ length: 7 }, () => PARTS[0]);
+    const badVerdict = [PARTS[0], { ...PARTS[1], verdict: "maybe" }];
+    const badIdx = [PARTS[0], { ...PARTS[1], sentenceIdx: [-1] }];
+    const manyIdx = [PARTS[0], { ...PARTS[1], sentenceIdx: [1, 2, 3, 4, 5, 6, 7] }];
+    for (const body of [{}, { claim: CLAIM }, { claim: CLAIM, parts: one }, { claim: CLAIM, parts: seven }, { claim: CLAIM, parts: badVerdict }, { claim: CLAIM, parts: badIdx }, { claim: CLAIM, parts: manyIdx }, { claim: "", parts: PARTS }, { claim: CLAIM, parts: "x" }]) {
+      expect([(await combine({ body })).status, JSON.stringify(body).slice(0, 50)]).toEqual([400, JSON.stringify(body).slice(0, 50)]);
+    }
+    expect((await combine({ body: { claim: "a ".repeat(800), parts: PARTS } })).status).toBe(413);
+  });
+  it("keeps the claim out of the logs and out of every outgoing request when it fails", async () => {
+    svc.verify = verified;
+    svc.paper = abstractPaper;
+    svc.judge = async () => {
+      throw new Error(`boom ${CLAIM}`);
+    };
+    const out = await combine();
+    expect(out.json).toEqual({ line: "some_unchecked" });
+    svc.paper = async () => {
+      throw new Error(CLAIM);
+    };
+    const bad = await combine();
+    expect([bad.status, bad.json?.type]).toEqual([502, "check_failed"]);
+    expect(bad.text).not.toContain(CANARY);
+    expect(logged.filter((l) => l.includes(CANARY))).toEqual([]);
+    expect(sent.filter((x) => x.includes(CANARY))).toEqual([]);
+  });
+});
