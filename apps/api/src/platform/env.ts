@@ -83,6 +83,8 @@ type SecretsAndVariables = {
   AUDIT_BETA_USERS?: string;
   /** "on" shows the verdict "not found in the whole text of the paper"; unset or anything else keeps it off until the retrieval-recall gate has passed (design 5.3). A gate. */
   AUDIT_FULL_TEXT_ABSENT?: string;
+  /** The most all Citation Audit checks together may cost in a day, in US dollars: a positive number, else 5. Checks stop with the ordinary "limit reached" answer when it is reached (src/audit/allowance.ts). */
+  AUDIT_DAILY_USD?: string;
   /**
    * Live presence and live updates in a shared paper (docs/design/paper-live.md; src/docs/live-flag.ts): "off" (unset) connects nothing (GET /api/v1/documents/:id/live answers 404, no write
    * calls the room), "dark" only the papers whose owner is in SHARE_BETA_USERS, "on" every paper whose owner may share. A gate: any other value is off, and the KV key flag:LIVE can only lower
