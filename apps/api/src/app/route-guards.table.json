@@ -170,11 +170,11 @@
   "bucket": "API_LIMITER"
  },
  "GET /api/v1/audit/status": {
-  "cross": "404 not_found: Not found [no-store]",
-  "crossDev": "404 not_found: Not found [no-store]",
-  "anon": "404 not_found: Not found [no-store]",
-  "noAck": "404 not_found: Not found [no-store]",
-  "notOwned": "404 not_found: Not found [no-store]",
+  "cross": "401 unauthorized: Sign in to check citations [no-store]",
+  "crossDev": "401 unauthorized: Sign in to check citations [no-store]",
+  "anon": "401 unauthorized: Sign in to check citations [no-store]",
+  "noAck": "200 [no-store]",
+  "notOwned": "200 [no-store]",
   "bucket": "API_LIMITER"
  },
  "GET /api/v1/connected-apps": {
