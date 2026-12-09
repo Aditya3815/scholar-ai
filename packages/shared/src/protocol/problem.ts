@@ -7,6 +7,7 @@ export const PROBLEM_TYPES = [
   "admin_account",
   "ai_failed",
   "ai_unavailable",
+  "audit_gate",
   "check_failed",
   "confirmation_required",
   "conflict",

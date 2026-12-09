@@ -559,6 +559,16 @@
   "chunked": "400 invalid_question: Ask a question about the paper [no-store]",
   "bucket": "ASK_LIMITER"
  },
+ "POST /api/v1/audit/check": {
+  "cross": "403 forbidden: Cross-origin request blocked [no-store]",
+  "crossDev": "403 forbidden: Cross-origin request blocked [no-store]",
+  "anon": "404 not_found: Not found [no-store]",
+  "noAck": "404 not_found: Not found [no-store]",
+  "notOwned": "404 not_found: Not found [no-store]",
+  "big": "404 not_found: Not found [no-store]",
+  "chunked": "404 not_found: Not found [no-store]",
+  "bucket": "API_LIMITER"
+ },
  "POST /api/v1/audit/claims": {
   "cross": "403 forbidden: Cross-origin request blocked [no-store]",
   "crossDev": "403 forbidden: Cross-origin request blocked [no-store]",

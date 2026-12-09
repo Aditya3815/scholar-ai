@@ -78,6 +78,8 @@ const USES: Record<string, Use> = {
   litscanAnswer: byProfile("litscanAnswer"),
   litscanJudge: byProfile("litscanJudge"),
   auditClaims: byProfile("auditClaims"),
+  auditJudge: byProfile("auditJudge"),
+  auditDirection: byProfile("auditDirection"),
   // the development judge (POST /api/v1/chat/judge): the judge with the model and the reasoning the request names, and its time limit
   "devJudge (model, reasoning, 7000 ms)": {
     kind: "stream",

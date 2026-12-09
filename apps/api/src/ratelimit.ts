@@ -1,7 +1,7 @@
 import type { MiddlewareHandler } from "hono";
 import type { EnvPick } from "./platform/env";
 
-export type LimitEnv = EnvPick<never, "SEARCH_LIMITER" | "VERIFY_LIMITER" | "ASK_LIMITER" | "API_LIMITER">;
+export type LimitEnv = EnvPick<never, "SEARCH_LIMITER" | "VERIFY_LIMITER" | "ASK_LIMITER" | "API_LIMITER" | "AUDIT_LIMITER">;
 
 /** One unit from a per-minute bucket for `key`: false when it is empty. A limiter that errors lets the request through (an outage of the limiter must not take the product down). */
 export const allows = (limiter: NonNullable<LimitEnv[keyof LimitEnv]>, key: string): Promise<boolean> => limiter.limit({ key }).then((r) => r.success, () => true);

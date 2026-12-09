@@ -9,6 +9,7 @@ interface __BaseEnv_Env {
 	VERIFY_LIMITER: RateLimit;
 	ASK_LIMITER: RateLimit;
 	API_LIMITER: RateLimit;
+	AUDIT_LIMITER: RateLimit;
 	AI: Ai;
 	CF_VERSION_METADATA: WorkerVersionMetadata;
 	SENTRY_ENVIRONMENT?: string;
@@ -45,6 +46,7 @@ declare namespace Cloudflare {
 		VERIFY_LIMITER: RateLimit;
 		ASK_LIMITER: RateLimit;
 		API_LIMITER: RateLimit;
+		AUDIT_LIMITER: RateLimit;
 		AI: Ai;
 		CF_VERSION_METADATA: WorkerVersionMetadata;
 		SENTRY_ENVIRONMENT: string;

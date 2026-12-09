@@ -9,7 +9,7 @@ import { stubRoute } from "../chat/testing/stub-route";
 import { stubVerify } from "../chat/testing/tools-stub";
 import { stubChatReply, stubUnderstand } from "../chat/testing/understand";
 import { stubComplete, stubStream } from "../docs/testing/stub";
-import { stubAuditClaims } from "../audit/testing/stub";
+import { stubAuditClaims, stubAuditDirection, stubAuditJudge } from "../audit/testing/stub";
 import { hashEmbedder } from "../docs/testing/embed";
 import { stubReader } from "../ocr/testing/stub";
 import { stubCompareStream, stubIdeaSearch, stubInsightsStream, stubPlan } from "../idea/testing/stub";
@@ -44,6 +44,8 @@ function standInModels(scan: ReturnType<typeof scanStandIns>): Models {
     ideaInsights: () => stubInsightsStream,
     litscanAnswer: () => scan.stream,
     litscanJudge: () => stubJudgeStream(),
+    auditJudge: () => stubAuditJudge,
+    auditDirection: () => stubAuditDirection,
   } satisfies Partial<Record<ProfileName, () => StreamComplete>>;
   const models: Models = {
     complete: (p: ModelProfile<"complete">) => {
