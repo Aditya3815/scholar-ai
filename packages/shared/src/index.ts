@@ -198,3 +198,4 @@ export type ConnectedApp = { id: string; name: string; scopes: string[]; connect
 /** GET /api/v1/connected-apps: the switch's position ("beta" or "on"; the route is 404 when it is off) and the apps. */
 export type ConnectedApps = { mode: "beta" | "on"; apps: ConnectedApp[] };
 export * from "./sections";
+export * from "./audit";
