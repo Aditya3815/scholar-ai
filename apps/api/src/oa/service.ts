@@ -7,7 +7,7 @@ import type { SseSession } from "../sse";
 import { isPermissiveLicense } from "./jats";
 import { sourceDepsFor } from "./deps";
 import { fetchArxivMeta, lookupByDoi, lookupOpenAlexAbstract } from "./sources";
-import { claimAttempt, claimRefresh, createPaper, failIfStale, getPaper, instanceId, keepOld, keyHash, markFailed, readyChunks, refundDaily, setInstance, takeDaily, type OaRow } from "./store";
+import { claimAttempt, claimRefresh, createPaper, failIfStale, getPaper, instanceId, keepOld, keyHash, markFailed, readyChunks, refundDaily, setInstance, takeDaily, touchRead, type OaRow } from "./store";
 import { isRetracted } from "../search/retraction-service";
 import { askOutcome, countOutcome } from "../outcomes";
 import type { EnvPick } from "../platform/env";
@@ -107,7 +107,7 @@ export async function askOpenAccess(env: OaEnv, a: { userId: string; ref: OaRef;
     if (!row) return void (await err("internal_error", "Something went wrong"));
 
     // start the reading, or join the one that is going
-    if (row.status === "queued" || row.status === "failed") {
+    if (row.status === "queued" || row.status === "failed" || row.status === "evicted") {
       const attempt = await claimAttempt(db, key, Date.now());
       if (attempt !== null) {
         const id = instanceId(await keyHash(key), attempt);
@@ -152,6 +152,7 @@ export async function askOpenAccess(env: OaEnv, a: { userId: string; ref: OaRef;
     await send({ type: "paper", key, title: row.title, source: (row.source ?? "pdf") as OaSource, license: row.license, permissive: isPermissiveLicense(row.license), ...(retracted ? { retracted: true } : {}) });
     // the chunks are read first, then (if the copy is old) the refresh is started: the answer is made from the copy as it is now
     const chunks = await readyChunks(db, key);
+    await touchRead(db, key, Date.now());
     await refreshIfOld(env, key);
     await ask(env, s, { chunks, question, embed, subject: a.userId, abort, deps });
   } catch (e) {

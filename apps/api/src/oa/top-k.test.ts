@@ -10,7 +10,7 @@ const seen = vi.hoisted(() => ({ topK: [] as (number | undefined)[] }));
 vi.mock("./store", async (importOriginal) => {
   const real = await importOriginal<typeof import("./store")>();
   const row = { key: "doi:10.1/x", status: "ready", title: "A paper", source: "pdf", license: null, chunk_count: 1, done_chunks: 1, reason: null };
-  return { ...real, getPaper: async () => row, failIfStale: async () => false, readyChunks: async () => [{ idx: 0, page: 1, text: "Some text of the paper.", embedding: null }], claimRefresh: async () => null };
+  return { ...real, getPaper: async () => row, failIfStale: async () => false, readyChunks: async () => [{ idx: 0, page: 1, text: "Some text of the paper.", embedding: null }], claimRefresh: async () => null, touchRead: async () => true };
 });
 vi.mock("../search/retraction-service", async (importOriginal) => ({ ...(await importOriginal<typeof import("../search/retraction-service")>()), isRetracted: async () => false }));
 vi.mock("../outcomes", async (importOriginal) => ({ ...(await importOriginal<typeof import("../outcomes")>()), countOutcome: async () => {} }));
