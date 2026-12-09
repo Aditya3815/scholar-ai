@@ -200,3 +200,4 @@ export type ConnectedApps = { mode: "beta" | "on"; apps: ConnectedApp[] };
 export * from "./sections";
 export * from "./audit";
 export * from "./audit-markers";
+export * from "./audit-share";

@@ -2,14 +2,9 @@
  * Citation Audit: the verdicts and the result of checking one citation (design 5.4). Shared by the server routes and the browser page, which keeps the verdict cache.
  * `AuditResult` holds the sentence the verdict rests on and what was read, never the draft.
  */
-export const AUDIT_VERDICTS = ["support", "overstated", "ulta", "nahi_mila", "cannot_check"] as const;
-export type AuditVerdict = (typeof AUDIT_VERDICTS)[number];
-
-/** Why a citation could not be checked. Always shown with a `cannot_check`. */
-export type CannotCheckReason = "check_failed" | "weak_evidence" | "allowance" | "ceiling" | "reference" | "figure_table" | "pending_too_long";
-
-/** What was read: the paper's full text, its abstract only, or nothing (the reference did not resolve). */
-export type EvidenceKind = "full_text" | "abstract" | "unresolved";
+import { AUDIT_VERDICTS, type AuditVerdict, type CannotCheckReason, type EvidenceKind } from "./vocab/audit";
+export { AUDIT_VERDICTS };
+export type { AuditVerdict, CannotCheckReason, EvidenceKind };
 
 /** Citations one audit runs (the rest wait for the person to choose) and citations one account may check in a day. First values for testing (design 9): Stage 1 sets the cap from drafts. */
 export const AUDIT_CAP = 15;

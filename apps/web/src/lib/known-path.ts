@@ -7,5 +7,5 @@ const PAGES = new Set(["", "/", "/verify", "/idea", "/literature-scan", "/citati
 export function isKnownPath(pathname: string): boolean {
   const p = pathname.replace(/\/+$/, "");
   if (PAGES.has(p)) return true;
-  return /^\/literature-scan\/shared\/[A-Za-z0-9_-]{43}$/.test(p) || /^\/s\/[A-Za-z0-9_-]{43}$/.test(p) || /^\/papers\/[a-f0-9]{8,40}$/.test(p);
+  return /^\/literature-scan\/shared\/[A-Za-z0-9_-]{43}$/.test(p) || /^\/s\/[A-Za-z0-9_-]{43}$/.test(p) || /^\/s\/a\/[A-Za-z0-9_-]{43}$/.test(p) || /^\/papers\/[a-f0-9]{8,40}$/.test(p);
 }

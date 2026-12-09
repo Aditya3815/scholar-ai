@@ -59,3 +59,26 @@ describe("apiSecurityHeaders", () => {
     expect(res.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
   });
 });
+
+describe("redactPath", () => {
+  it("cuts the token out of a link that is its own key, and leaves other paths alone", async () => {
+    const { redactPath } = await import("./middleware");
+    const t = "A".repeat(43);
+    expect(redactPath(`/api/v1/audit/shared/${t}`)).toBe("/api/v1/audit/shared/:token");
+    expect(redactPath(`/api/v1/litscan/shared/${t}`)).toBe("/api/v1/litscan/shared/:token");
+    expect(redactPath(`/s/a/${t}`)).toBe("/s/a/:token");
+    expect(redactPath("/api/v1/audit/check")).toBe("/api/v1/audit/check");
+    expect(redactPath("/api/v1/audit/share/abc")).toBe("/api/v1/audit/share/abc");
+  });
+  it("the request log line has no token in it", async () => {
+    const { Hono } = await import("hono");
+    const lines: LogLine[] = [];
+    const app = new Hono();
+    app.use("*", requestLog((l) => lines.push(l)));
+    app.get("/api/v1/audit/shared/:token", (c) => c.text("x"));
+    const t = "Zk9_-".repeat(8) + "abc";
+    await app.request(`/api/v1/audit/shared/${t}?x=1`);
+    expect(JSON.stringify(lines)).not.toContain(t);
+    expect(lines[0]!.path).toBe("/api/v1/audit/shared/:token");
+  });
+});

@@ -77,7 +77,7 @@ const routeFromPath = (): Route => {
   if (p === "/verify") return { view: "verify", docId: null };
   if (p === "/idea") return { view: "idea", docId: null };
   if ((p === "/literature-scan" || /^\/literature-scan\/shared\/[A-Za-z0-9_-]{43}$/.test(p))) return { view: "litscan", docId: null };
-  if (p === "/citation-audit") return { view: "audit", docId: null };
+  if (p === "/citation-audit" || /^\/s\/a\/[A-Za-z0-9_-]{43}$/.test(p)) return { view: "audit", docId: null };
   if (p === "/admin") return { view: "admin", docId: null };
   if (p === "/privacy") return { view: "privacy", docId: null };
   if (p === "/terms") return { view: "terms", docId: null };

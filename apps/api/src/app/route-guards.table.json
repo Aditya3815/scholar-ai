@@ -1146,5 +1146,41 @@
   "big": "404 not_found: Not found (/api/v1/documents/doc0000000000000000000001/notebook/pages/:pageId/ink) [no-store]",
   "chunked": "404 not_found: Not found (/api/v1/documents/doc0000000000000000000001/notebook/pages/:pageId/ink) [no-store]",
   "bucket": "API_LIMITER"
+ },
+ "DELETE /api/v1/audit/share/:id": {
+  "cross": "403 forbidden: Cross-origin request blocked [no-store]",
+  "crossDev": "403 forbidden: Cross-origin request blocked [no-store]",
+  "anon": "404 not_found: Not found [no-store]",
+  "noAck": "404 not_found: Not found [no-store]",
+  "notOwned": "404 not_found: Not found [no-store]",
+  "big": "404 not_found: Not found [no-store]",
+  "chunked": "404 not_found: Not found [no-store]",
+  "bucket": "API_LIMITER"
+ },
+ "GET /api/v1/audit/shared/:token": {
+  "cross": "404 not_found: Not found [no-store]",
+  "crossDev": "404 not_found: Not found [no-store]",
+  "anon": "404 not_found: Not found [no-store]",
+  "noAck": "404 not_found: Not found [no-store]",
+  "notOwned": "404 not_found: Not found [no-store]",
+  "bucket": "API_LIMITER"
+ },
+ "GET /api/v1/audit/shares": {
+  "cross": "404 not_found: Not found [no-store]",
+  "crossDev": "404 not_found: Not found [no-store]",
+  "anon": "404 not_found: Not found [no-store]",
+  "noAck": "404 not_found: Not found [no-store]",
+  "notOwned": "404 not_found: Not found [no-store]",
+  "bucket": "API_LIMITER"
+ },
+ "POST /api/v1/audit/share": {
+  "cross": "403 forbidden: Cross-origin request blocked [no-store]",
+  "crossDev": "403 forbidden: Cross-origin request blocked [no-store]",
+  "anon": "404 not_found: Not found [no-store]",
+  "noAck": "404 not_found: Not found [no-store]",
+  "notOwned": "404 not_found: Not found [no-store]",
+  "big": "404 not_found: Not found [no-store]",
+  "chunked": "404 not_found: Not found [no-store]",
+  "bucket": "API_LIMITER"
  }
 }

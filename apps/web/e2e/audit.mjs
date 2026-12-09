@@ -32,10 +32,35 @@ const VERDICT_OF = {
 };
 
 /** Stubs the signed-in user and the audit routes; `calls` records what the page sent. */
+const SHARES = new Map();
+let shareSeq = 0;
+async function stubShared(page, calls) {
+  await page.route("**/api/v1/audit/shared/*", (route) => {
+    const token = new URL(route.request().url()).pathname.split("/").pop();
+    calls.push({ path: "/shared", cookie: route.request().headers().cookie ?? null });
+    const r = SHARES.get(token);
+    return r ? route.fulfill({ json: { report: r, expiresAt: new Date(Date.now() + 30 * 864e5).toISOString() } }) : route.fulfill({ status: 404, json: { type: "not_found", title: "This link does not work", status: 404 } });
+  });
+}
 async function stub(page, { status, calls }) {
+  await stubShared(page, calls);
+  await page.route("**/api/v1/audit/share", (route) => {
+    const body = route.request().postDataJSON();
+    calls.push({ path: "/share", body });
+    const token = ("t" + ++shareSeq).padEnd(43, "x");
+    SHARES.set(token, { v: 1, createdAt: new Date().toISOString(), judgeVersion: body.judgeVersion, claims: body.claims.map((c) => ({ ...c, verdicts: c.verdicts.map((v) => ({ ...v, license: v.license ?? "cc-by", sentences: v.sentences.slice(0, 2) })) })) });
+    return route.fulfill({ status: 201, json: { id: "a".repeat(24), token, expiresAt: new Date(Date.now() + 30 * 864e5).toISOString() } });
+  });
+  await page.route("**/api/v1/audit/share/*", (route) => {
+    calls.push({ path: "/share-delete" });
+    for (const k of [...SHARES.keys()]) SHARES.delete(k);
+    return route.fulfill({ status: 204 });
+  });
   await page.route("**/api/v1/auth/me", (route) => route.fulfill({ json: { user: { id: "u1", name: "Priya", email: null, orcid: null, avatarUrl: null, role: "scholar", providers: ["google"], privacyAck: "x" } } }));
   await page.route("**/api/v1/audit/**", async (route) => {
     const path = new URL(route.request().url()).pathname.replace("/api/v1/audit", "");
+    // the share routes have handlers of their own, registered before this one
+    if (path === "/share" || path.startsWith("/share/") || path.startsWith("/shared/")) return route.fallback();
     const body = route.request().method() === "POST" ? route.request().postDataJSON() : null;
     calls.push({ path, body });
     if (path === "/status") return status ? route.fulfill({ json: status }) : route.fulfill({ status: 404, json: { type: "not_found", title: "Not found", status: 404 } });
@@ -171,6 +196,55 @@ try {
   const after = calls.filter((c) => c.path === "/check").length;
   ok(after === before, `a second run asks no model for verdicts already found (${after - before} new checks)`);
   ok(/browser se/.test(await text()), "and says the verdicts came from the browser");
+
+  /* ---------- sharing ---------- */
+  console.log("share");
+  ok(!calls.some((c) => c.path === "/share"), "nothing was shared by running the audit");
+  // the second run left the sixth citation waiting again; checked once more, it is part of what is shared
+  await page.getByRole("button", { name: "Check karo" }).click();
+  await page.getByText("Support karta hai, lekin yeh paper retracted hai").waitFor({ timeout: 20000 });
+  await page.getByRole("button", { name: "Report share karein" }).click();
+  await page.getByText("Is report mein aapka draft text hai. Link wala koi bhi ise padh sakta hai.").waitFor();
+  ok(!calls.some((c) => c.path === "/share"), "the line about the draft text comes first, and nothing is sent until the second button");
+  await axeCheck(page, "audit share box", { said: true });
+  await page.getByRole("button", { name: "Link banao" }).click();
+  const linkBox = page.getByLabel("Report ka link");
+  await linkBox.waitFor();
+  const link = await linkBox.inputValue();
+  ok(/\/s\/a\/[A-Za-z0-9_-]{43}$/.test(link), `the link is /s/a/<token> (${link.slice(-50)})`);
+  const sharedBody = calls.find((c) => c.path === "/share").body;
+  ok(Object.keys(sharedBody).sort().join() === "claims,judgeVersion", "the request is the claims and the judge version only");
+  ok(sharedBody.claims.length === 5 && sharedBody.claims.some((c) => c.text === "Method A improves accuracy [1]."), `five claims go, as written (${sharedBody.claims.length})`);
+  const token = link.split("/").pop();
+
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const sp = await ctx2.newPage();
+  watch(sp);
+  const sharedCalls = [];
+  await stubShared(sp, sharedCalls);
+  await sp.goto(link.replace(/^https?:\/\/[^/]+/, BASE), { waitUntil: "networkidle" });
+  await sp.getByRole("heading", { level: 1, name: /Kya yeh papers sach mein/ }).waitFor();
+  const st = (await sp.locator(".audit").innerText()).replace(/\s+/g, " ");
+  ok(/Method B always beats Method A \[2\]\./.test(st) && /Aapne paper se zyaada kaha hai/.test(st), "a person with the link, signed out, reads the claims and verdicts");
+  ok(/Support karta hai, lekin yeh paper retracted hai/.test(st), "and the retracted wording");
+  ok((await sp.getByRole("button", { name: "Yeh verdict galat hai" }).count()) === 0, "a shared report has no flag button");
+  const doiLink = sp.getByRole("link", { name: "Paper kholiye (DOI)" }).first();
+  ok(/^https:\/\/doi\.org\/10\.1000\//.test((await doiLink.getAttribute("href")) ?? "") && /noreferrer/.test((await doiLink.getAttribute("rel")) ?? ""), "each paper links to its DOI, without a referrer");
+  ok(sharedCalls.every((c) => c.cookie === null), "the read sends no cookie");
+  await sp.screenshot({ path: OUT + "63-audit-shared.png", fullPage: true });
+  await axeCheck(sp, "audit shared report", { said: true });
+  const real = await fetch(BASE + "/s/a/" + token);
+  ok(real.status === 200 && real.headers.get("x-robots-tag") === "noindex, nofollow", `the page itself is not indexed (${real.headers.get("x-robots-tag")})`);
+  ok(real.headers.get("cache-control") === "no-store", `and not kept (${real.headers.get("cache-control")})`);
+  ok((real.headers.get("referrer-policy") ?? "").split(",").map((x) => x.trim()).at(-1) === "no-referrer", `and sends no referrer (${real.headers.get("referrer-policy")})`);
+  ok((real.headers.get("content-security-policy") ?? "").includes("frame-ancestors 'none'"), "and cannot be framed");
+
+  await page.getByRole("button", { name: "Link band karo" }).click();
+  await page.getByText("Link band ho gaya").waitFor();
+  await sp.reload({ waitUntil: "networkidle" });
+  await sp.getByText("Yeh link kaam nahi karta").waitFor();
+  ok(true, "once the person ends the link, it opens nothing");
+  await ctx2.close();
 
   /* ---------- phone ---------- */
   console.log("phone");

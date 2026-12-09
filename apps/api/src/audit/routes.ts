@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { SHARE_MAX_ACTIVE } from "@scholar/shared";
 import { requireUser, type Door } from "../auth/service";
 import { AUDIT_CAP, AUDIT_DAILY, AUDIT_FLAG_CATEGORIES, AUDIT_VERDICTS, cleanDoi, oaKey, type AuditFlagCategory, type AuditPeek, type AuditStatus, type AuditVerdict, type EvidenceKind } from "@scholar/shared";
 import { oaService } from "../oa/service";
@@ -17,6 +18,7 @@ import { checkCitation } from "./check";
 import { MAX_PARTS, MAX_SENTENCES_PER_PART, MIN_PARTS, combineCitations, type CombinePart } from "./combine";
 import { dailyCeilingUsd } from "./allowance";
 import { readGate } from "./gate";
+import { createShare, deleteShare, listShares, readShare, readShareRequest } from "./share";
 
 /**
  * The Citation Audit's stateless routes (design 5.2): the browser orchestrates, the server answers each request and keeps nothing of it. A request's text (the paragraph, a claim) is never logged
@@ -288,4 +290,56 @@ auditRoutes.post("/flag", async (c) => {
     .bind(b.verdictId, doi, JSON.stringify(idx), b.category as AuditFlagCategory, b.verdict as string, b.evidence as string, b.judgeVersion, text ? (text.claim as string) : null, text ? (text.note as string) : null)
     .run();
   return c.json({ ok: true });
+});
+
+/* ---------------------------------------------------------------- shared reports (design 5.5) */
+
+const SHARE_ID = /^[a-f0-9]{24}$/;
+
+/** "Share": the report is cut to what each paper's licence allows and kept in R2 for 30 days. The token is returned once and only its hash is kept. */
+auditRoutes.post("/share", async (c) => {
+  const door = await requireUser(c, DOOR);
+  if (door instanceof Response) return door;
+  if (!(await auditOnFor(c.env, door.user.id))) return notFound(c);
+  if (c.env.AUDIT_LIMITER && !(await allows(c.env.AUDIT_LIMITER, `u:${door.user.id}`))) {
+    c.header("Retry-After", "60");
+    return deny(c, 429, "rate_limited", "Too many requests at once", "Please wait a minute and try again.");
+  }
+  const read = await readJson(c, 128 * 1024);
+  if (read.tooLarge) return deny(c, 413, "too_big", "That report is too long to share");
+  const req = readShareRequest(read.value);
+  if (!req) return deny(c, 400, "invalid_request", "That report does not look right", "Run the audit again, then share it.");
+  const made = await createShare(c.env, door.user.id, req);
+  if (!made.ok) return deny(c, 429, "share_limit", `You have ${SHARE_MAX_ACTIVE} reports shared already`, "End one of the links first.");
+  return c.json({ id: made.id, token: made.token, expiresAt: made.expiresAt }, 201);
+});
+
+auditRoutes.get("/shares", async (c) => {
+  const door = await requireUser(c, DOOR);
+  if (door instanceof Response) return door;
+  if (!(await auditOnFor(c.env, door.user.id))) return notFound(c);
+  return c.json({ shares: await listShares(c.env.DB, door.user.id) });
+});
+
+auditRoutes.delete("/share/:id", async (c) => {
+  const door = await requireUser(c, DOOR);
+  if (door instanceof Response) return door;
+  if (!(await auditOnFor(c.env, door.user.id))) return notFound(c);
+  const id = c.req.param("id");
+  if (!SHARE_ID.test(id) || !(await deleteShare(c.env, door.user.id, id))) return notFound(c);
+  return c.body(null, 204);
+});
+
+/**
+ * What anyone with the link may read: no sign-in, the token is the credential. A wrong or removed link is one plain 404; an expired one is 410. Not indexed, not cached, and the address (the link is the
+ * key) is never sent on as a referrer.
+ */
+auditRoutes.get("/shared/:token", async (c) => {
+  c.header("X-Robots-Tag", "noindex, nofollow");
+  c.header("Cache-Control", "private, no-store");
+  c.header("Referrer-Policy", "no-referrer");
+  const got = await readShare(c.env, c.req.param("token"));
+  if (got.state === "missing") return deny(c, 404, "not_found", "This link does not work", "It was ended, or it never existed.");
+  if (got.state === "expired") return deny(c, 410, "expired", "This link has expired", "Reports are kept for 30 days.");
+  return c.json({ report: got.report, expiresAt: got.expiresAt });
 });

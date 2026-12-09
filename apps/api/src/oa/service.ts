@@ -285,4 +285,10 @@ export async function textVersionOf(env: Pick<OaEnv, "DB">, key: string): Promis
   return row && row.status === "ready" ? (row.content_hash ?? "ready") : null;
 }
 
-export const oaService = { ask: askOpenAccess, readRef, progressOf, abstractFor, readPaperForCheck, textVersionOf };
+/** The licence the index has for a paper, null when the paper is not in it (or has none). Reads the index only. */
+export async function licenseOf(env: Pick<OaEnv, "DB">, key: string): Promise<string | null> {
+  const row = await getPaper(env.DB, key);
+  return row && row.status === "ready" ? row.license : null;
+}
+
+export const oaService = { ask: askOpenAccess, readRef, progressOf, abstractFor, readPaperForCheck, textVersionOf, licenseOf };

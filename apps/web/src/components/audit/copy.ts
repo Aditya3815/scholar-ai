@@ -113,3 +113,36 @@ export const stopMessage = (e: AuditStop): string =>
 export const EXAMPLE_PARAGRAPH = "Deep learning has transformed image recognition [1]. Larger models always generalise better to unseen data [2].";
 export const EXAMPLE_REFERENCES = `[1] LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. Nature, 521, 436–444.
 [2] Zhang, C., Bengio, S., Hardt, M., Recht, B., & Vinyals, O. (2017). Understanding deep learning requires rethinking generalization. ICLR.`;
+
+export const SHARE = {
+  button: "Report share karein",
+  warn: "Is report mein aapka draft text hai. Link wala koi bhi ise padh sakta hai.",
+  limits: "Papers ki lines license ke hisaab se chhoti ki jaati hain: CC BY ya CC0 par 2 sentences, baaki par 1 sentence (40 shabd tak) aur DOI.",
+  expires: (date: string) => `Link ${date} tak chalega. Aap ise kabhi bhi band kar sakte hain.`,
+  make: "Link banao",
+  cancel: "Rehne do",
+  ready: "Link taiyaar hai",
+  linkLabel: "Report ka link",
+  copy: "Copy karo",
+  copied: "Copy ho gaya",
+  end: "Link band karo",
+  ended: "Link band ho gaya. Report ab nahi khulegi.",
+  failed: "Report share nahi ho paayi. Thodi der baad dobara koshish kijiye.",
+  limit: "20 links pehle se khule hain. Pehle koi link band kijiye.",
+  creating: "Link ban raha hai",
+} as const;
+
+export const SHARED = {
+  eyebrow: "Citation Audit report",
+  title: "Kya yeh papers sach mein wahi kehte hain jo likha gaya?",
+  by: "Yeh report banane wale ne share ki hai. Verdicts Sodhsetu ke judge ne diye the; share ki gayi report ko Sodhsetu alag se dobara verify nahi karta.",
+  meta: (date: string, judge: string) => `${date} ko banayi gayi · judge ${judge}`,
+  until: (date: string) => `Yeh link ${date} tak chalega.`,
+  loading: "Report khul rahi hai",
+  missing: "Yeh link kaam nahi karta. Ho sakta hai ise band kar diya gaya ho.",
+  expired: "Yeh link ki meyaad khatam ho gayi hai.",
+  failed: "Report abhi khul nahi paayi. Thodi der baad dobara koshish kijiye.",
+  doi: "Paper kholiye (DOI)",
+  own: "Apna audit chalayiye",
+  retracted: "Yeh paper retracted hai",
+} as const;

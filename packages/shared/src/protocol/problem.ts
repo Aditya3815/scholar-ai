@@ -13,6 +13,7 @@ export const PROBLEM_TYPES = [
   "conflict",
   "embedding_failed",
   "erase_failed",
+  "expired",
   "forbidden",
   "idempotency_in_progress",
   "idempotency_key_reused",

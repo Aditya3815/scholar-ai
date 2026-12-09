@@ -1,5 +1,5 @@
-import type { AuditFlagRequest, AuditPeek, AuditResult, AuditStatus, AuditVerdict } from "@scholar/shared";
-import { ApiError, api } from "./api/client";
+import type { AuditFlagRequest, AuditPeek, AuditResult, AuditShareListItem, AuditShareReply, AuditShareRequest, AuditStatus, AuditVerdict, SharedReport } from "@scholar/shared";
+import { ApiError, api, send } from "./api/client";
 
 /** What the audit's routes answer (apps/api/src/audit/routes.ts). The orchestration (audit-run.ts) takes these as a port, so it is tested without a network. */
 export type ClaimSpan = { start: number; end: number; markerIdx: number[] };
@@ -35,3 +35,11 @@ export async function fetchAuditStatus(signal?: AbortSignal): Promise<AuditStatu
 
 /** "This verdict is wrong". The default report is the verdict and its paper; the person's words are in it only when they chose to send them. */
 export const sendAuditFlag = (req: AuditFlagRequest): Promise<{ ok: true }> => api(`${BASE}/flag`, { method: "POST", json: req, fallback: "The report could not be sent" });
+
+/** Shared reports (design 5.5). Sharing is the one time the draft's words go to be kept; the page says so first. */
+export const shareAuditReport = (req: AuditShareRequest): Promise<AuditShareReply> => api(`${BASE}/share`, { method: "POST", json: req, fallback: "The report could not be shared" });
+export const listAuditShares = async (): Promise<AuditShareListItem[]> => (await api<{ shares: AuditShareListItem[] }>(`${BASE}/shares`)).shares;
+export const endAuditShare = async (id: string): Promise<void> => void (await send(`${BASE}/share/${id}`, { method: "DELETE" }));
+/** A shared report by its link: no sign-in, and no cookie is sent. */
+export const fetchSharedReport = (token: string, signal?: AbortSignal): Promise<{ report: SharedReport; expiresAt: string }> =>
+  api(`${BASE}/shared/${token}`, { credentials: "omit", signal, fallback: "This report could not be opened" });

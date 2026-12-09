@@ -221,3 +221,30 @@
   color: var(--ok);
   font-size: var(--fs-md);
 }
+.audit-share {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 1rem 1.25rem;
+}
+.audit-share-warn {
+  margin: 0;
+}
+.audit-share-ready {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 600;
+}
+.audit-share-url {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.audit-meta a {
+  color: var(--accent);
+}

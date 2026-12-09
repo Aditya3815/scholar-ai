@@ -4,6 +4,7 @@ import { INVALID_QUERY, searchService } from "./search/service";
 import { captureException } from "./monitoring/sentry";
 import { runMaintenance } from "./maintenance";
 import { evictStale } from "./oa/store";
+import { purgeExpiredShares } from "./audit/share";
 import { recheckRetractions } from "./library/retraction";
 import { readJobs, runJob, type JobName } from "./jobs";
 import { remoteGate } from "./gate/api-gate";
@@ -153,7 +154,7 @@ export default {
     // The handler AWAITS them: the runtime waits for the promise it returns for up to the 15 minutes a Cron Trigger may last, and the Trending job takes minutes. Work left to ctx.waitUntil
     // after the handler has returned is documented only as work that "should settle before the invocation completes" (the 30 seconds are for a response that was sent). cron() never rejects.
     await Promise.all([
-      cron("maintenance", async () => ({ ...(await runMaintenance(env.DB)), oa_evicted: await evictStale(env.DB, Date.now()) })),
+      cron("maintenance", async () => ({ ...(await runMaintenance(env.DB)), oa_evicted: await evictStale(env.DB, Date.now()), audit_shares_purged: await purgeExpiredShares(env) })),
       cron("retraction_check", () =>
         recheckRetractions(env.DB, { CROSSREF_MAILTO: env.CROSSREF_MAILTO, ...(deps.fetch.crossref ? { fetch: deps.fetch.crossref } : {}) }),
       ),

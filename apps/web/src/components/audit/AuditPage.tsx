@@ -4,7 +4,10 @@ import { auditApi, type CombineLine } from "../../lib/audit-api";
 import { idbAuditCache } from "../../lib/audit-cache";
 import { AuditInputError, AuditStop, checkItem, combinedLine, runAudit, type AuditItem, type AuditPlan } from "../../lib/audit-run";
 import { useAuditStatus } from "../../lib/audit-status";
+import { buildShareRequest } from "../../lib/audit-share";
 import { signIn, useAuth } from "../../lib/auth";
+import { AuditShare } from "./AuditShare";
+import { AuditSharedPage } from "./AuditSharedPage";
 import { AuditVerdictCard, type CardState } from "./AuditVerdictCard";
 import { COMBINED, EXAMPLE_PARAGRAPH, EXAMPLE_REFERENCES, PAGE, inputError, stopMessage } from "./copy";
 import "../../styles/audit.css";
@@ -32,7 +35,15 @@ type Run = {
 const EMPTY: Run = { plan: null, items: [], cards: new Map(), combined: new Map(), progress: { done: 0, total: 0 }, running: false, error: null };
 const blank = (busy = false): CardState => ({ result: null, fullTextAbsentAllowed: false, cached: false, busy });
 
+const SHARED_PATH = /^\/s\/a\/([A-Za-z0-9_-]{43})$/;
+
+/** /citation-audit is the workbench; /s/a/<token> is a shared report, which anybody with the link may read. */
 export function AuditPage() {
+  const token = SHARED_PATH.exec(location.pathname.replace(/\/+$/, ""))?.[1];
+  return token ? <AuditSharedPage token={token} /> : <AuditWorkbench />;
+}
+
+function AuditWorkbench() {
   const { user, status: authStatus, providers } = useAuth();
   const { loaded, status } = useAuditStatus();
   const [draft, setDraft] = useState<Draft>(readDraft);
@@ -131,6 +142,7 @@ export function AuditPage() {
   const closed = available && !status.gateOpen;
   const canRun = available && !closed && !run.running && draft.paragraph.trim() !== "" && draft.references.trim() !== "";
   const claims = run.plan?.claims ?? [];
+  const shareable = run.plan && status ? buildShareRequest(status.judgeVersion, run.plan, run.items, run.cards, run.combined) : null;
 
   return (
     <div className="audit">
@@ -168,6 +180,8 @@ export function AuditPage() {
       </form>
 
       {run.plan && run.plan.items.some((i) => i.plan === "over_cap") && <p className="audit-note">{PAGE.overCap(status?.cap ?? 15)}</p>}
+
+      {!run.running && shareable && <AuditShare build={() => shareable} />}
 
       <div className="audit-results" aria-live="polite">
         {claims.map((c, ci) => (
