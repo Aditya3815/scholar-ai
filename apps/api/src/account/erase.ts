@@ -2,6 +2,7 @@ import { deleteDocument } from "../docs/routes";
 import { closeLiveOf, forgetPersonStatements } from "../docs/service";
 import { captureException, type SentryEnv } from "../monitoring/sentry";
 import { revokeAllApps } from "../mcp/apps";
+import { deleteSharesOf } from "../audit/service";
 import type { EnvPick } from "../platform/env";
 
 /**
@@ -33,6 +34,8 @@ export async function eraseAccount(env: EraseEnv, userId: string, opts: { tombst
   // the AI apps the account connected (src/mcp): their grants and tokens go first, so that no app can use the account while the rest is being erased. A failure is reported and does not stop the
   // erasure: a token left behind names an account that no longer exists, and the MCP server answers nothing for it.
   await revokeAllApps(env, userId).catch((err) => captureException(env, err, { route: "account:erase", tags: { step: "mcp_grants" } }));
+  // the reports this account shared (Citation Audit): their objects in R2 go with their rows, before the account
+  await deleteSharesOf(env, userId);
   const db = env.DB;
   const owned = await db.prepare("SELECT id FROM documents WHERE user_id = ?1").bind(userId).all<{ id: string }>();
   for (const d of owned.results) await deleteDocument(env, userId, d.id);

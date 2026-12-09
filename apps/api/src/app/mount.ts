@@ -8,6 +8,7 @@ import { shareRoutes } from "../docs/share-routes";
 import { ideaRoutes } from "../idea/routes";
 import { chatRoutes } from "../chat/routes";
 import { oaRoutes } from "../oa/routes";
+import { auditRoutes } from "../audit/routes";
 import { compareRoutes, gapRoutes } from "../compare/routes";
 import { litscanRoutes } from "../litscan/routes";
 import { feedbackRoutes } from "../feedback/routes";
@@ -51,6 +52,8 @@ export const MOUNTS: readonly Mount[] = [
   { at: "/api/v1/papers/compare", routes: compareRoutes, noStore: true },
   { at: "/api/v1/papers/gaps", routes: gapRoutes, noStore: true },
   { at: "/api/v1/litscan", routes: litscanRoutes, noStore: true },
+  // the Citation Audit (src/audit): 404 everywhere while AUDIT is off
+  { at: "/api/v1/audit", routes: auditRoutes, noStore: true },
   { at: "/api/v1/feedback", routes: feedbackRoutes, noStore: true },
   { at: "/api/v1/admin", routes: adminRoutes, noStore: true },
   // the browser's error reports: a beacon, answered with an empty body whatever happens (src/monitoring/routes.ts)

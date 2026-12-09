@@ -10,8 +10,8 @@ import { arxivIdFromDoi, cleanArxivId, cleanDoi } from "./ids";
 export const OA_SOURCES = ["europepmc", "arxiv", "pdf", "abstract"] as const;
 export type OaSource = (typeof OA_SOURCES)[number];
 
-/** queued, fetching, reading and embedding are the steps of the ingest; ready and unreadable are the two ways it ends (failed: it stopped for a reason that may pass; asking again tries once more). */
-export const OA_STATUSES = ["queued", "fetching", "reading", "embedding", "ready", "failed", "unreadable"] as const;
+/** queued, fetching, reading and embedding are the steps of the ingest; ready and unreadable are the two ways it ends (failed: it stopped for a reason that may pass; asking again tries once more). `evicted`: the passages were deleted after 30 days without a reader (the file is kept); asking again reads it again. */
+export const OA_STATUSES = ["queued", "fetching", "reading", "embedding", "ready", "failed", "unreadable", "evicted"] as const;
 export type OaStatus = (typeof OA_STATUSES)[number];
 export const OA_WORKING: readonly OaStatus[] = ["queued", "fetching", "reading", "embedding"];
 

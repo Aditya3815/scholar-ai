@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PRIVACY_VERSION } from "@scholar/shared";
@@ -181,6 +181,8 @@ beforeAll(async () => {
     const cross = await request(method, path, { origin: "https://evil.example" });
     computed[`no route: ${method} ${path}`] = { cross: cross.cell, crossDev: (await request(method, path, { origin: "https://evil.example", dev: true })).cell, bucket: cross.bucket };
   }
+  // WRITE_GUARD_TABLE=1 writes the table again: only for a route that is new (read the diff: it must be additions only, say so in the commit), never to make a changed row pass
+  if (process.env.WRITE_GUARD_TABLE === "1") writeFileSync(TABLE_FILE, JSON.stringify(computed, null, 1) + "\n");
 }, 600_000);
 
 afterAll(() => {

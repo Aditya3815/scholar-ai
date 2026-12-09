@@ -222,6 +222,10 @@ export const SWITCHES = {
   SHARE: gate(["off", "dark", "on"], true),
   /** live presence and live updates in a shared paper (docs/design/paper-live.md): `dark` for the papers whose owner is in SHARE_BETA_USERS; it needs SHARE (off with it) */
   LIVE: gate(["off", "dark", "on"], true),
+  /** the Citation Audit (docs/pilot/citation-audit, design 5): `dark` lets the accounts of AUDIT_BETA_USERS use it; off, none of it exists (its routes answer 404) */
+  AUDIT: gate(["off", "dark", "on"], true),
+  /** the verdict "not found in the whole text of the paper": shown only once the retrieval-recall gate has passed (design 5.3) */
+  AUDIT_FULL_TEXT_ABSENT: gate(["off", "on"]),
   CHAT_JUDGE: { kind: "kill", positions: ["off", "on"], read: "exact", kv: null, sentence: false },
   CHAT_CONTEXT: { kind: "kill", positions: ["off", "on"], read: "exact", kv: null, sentence: false },
   SEARCH_PLAINTEXT: { kind: "kill", positions: ["off", "on"], read: "exact", kv: null, sentence: false },

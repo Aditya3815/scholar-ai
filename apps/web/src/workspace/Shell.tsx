@@ -1,11 +1,12 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, m } from "motion/react";
-import { Activity, BookOpenCheck, Bookmark, FileStack, Home, Lightbulb, ListChecks, LogOut, Menu, MessageSquare, Plus, Settings, TriangleAlert, X } from "lucide-react";
+import { Activity, BookOpenCheck, Quote, Bookmark, FileStack, Home, Lightbulb, ListChecks, LogOut, Menu, MessageSquare, Plus, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { RAIL_CHATS, textAttrs } from "@scholar/shared";
 import { signOut, useAuth } from "../lib/auth";
 import { useLibrary, useLibraryAlerts } from "../lib/library";
 import { useDocs } from "../lib/documents";
+import { useAuditStatus } from "../lib/audit-status";
 import { deleteChat, openChat, startNewChat, useChatState } from "../lib/chat";
 import { easeOut, spring } from "../lib/motion";
 import { warmSettings } from "./Pages";
@@ -23,6 +24,8 @@ function RailContent({ view, onNavigate, onHome, onHomeLink, onClose }: { view: 
   const { user } = useAuth();
   const saved = useLibrary().length;
   const notices = useLibraryAlerts().length;
+  // the audit has a place in the rail only where the server says it is on for this account
+  const audit = useAuditStatus().status;
   const papers = useDocs().items.length;
   const chats = useChatState();
   // the Settings page is asked for much more often than it is wanted at once: its signed-in part is fetched when somebody signs in (see Pages.tsx)
@@ -42,6 +45,7 @@ function RailContent({ view, onNavigate, onHome, onHomeLink, onClose }: { view: 
     { id: "verify", label: "Check references", href: "/verify", Icon: ListChecks },
     { id: "idea", label: "Idea Check", href: "/idea", Icon: Lightbulb },
     { id: "litscan", label: "Literature scan", href: "/literature-scan", Icon: BookOpenCheck },
+    ...(audit ? [{ id: "audit" as const, label: "Citation Audit", href: "/citation-audit", Icon: Quote }] : []),
   ];
 
   const link = ({ id, label, href, Icon, count, alerts }: Item) => {

@@ -7,7 +7,7 @@
  *       DB (D1), FILES (R2), CACHE (Workers KV: the public cache, src/cache/kv.ts; only public data), OAUTH_KV (Workers KV of the MCP server's OAuth: clients, grants and tokens, src/mcp/oauth.ts;
  *       a namespace of its own, without it the server is off), AI (Workers AI), S2_THROTTLE (the one-per-second lane of Semantic Scholar), API_GATE (the shared lanes to Crossref and CORE, src/gate:
  *       one limit for every isolate), OA_INGEST (the reading of an open-access paper into the shared index, src/oa/workflow.ts), LITSCAN (a literature scan, one instance per scan,
- *       src/litscan/workflow.ts), SEARCH_LIMITER, VERIFY_LIMITER, ASK_LIMITER and API_LIMITER (per-address limits, src/ratelimit.ts), CF_VERSION_METADATA.
+ *       src/litscan/workflow.ts), SEARCH_LIMITER, VERIFY_LIMITER, ASK_LIMITER and API_LIMITER (per-address limits, src/ratelimit.ts), AUDIT_LIMITER (per account, src/audit/routes.ts), CF_VERSION_METADATA.
  *   - What wrangler cannot see is declared HERE: the secrets (`wrangler secret put`), the switches that are Worker variables only while they are set, and the variables of local runs and tests.
  *     A switch that wrangler.jsonc sets today is declared here too, so that taking its line out of `vars` (the usual way back to "unset") changes no type.
  *
@@ -74,6 +74,19 @@ type SecretsAndVariables = {
    * SHARE_BETA_USERS share their papers (the people they share with need not be listed), "on" everyone. A gate: any other value is off, and the KV key flag:SHARE can only lower it.
    */
   SHARE?: string;
+  /**
+   * The Citation Audit (docs/superpowers/specs/2026-12-06-citation-audit-design.md; src/audit/flag.ts): "off" (unset) is as before it existed (its routes answer 404), "dark" lets the accounts
+   * of AUDIT_BETA_USERS use it, "on" everyone. A gate: any other value is off, and the KV key flag:AUDIT can only lower it.
+   */
+  AUDIT?: string;
+  /** The account ids that may use the Citation Audit while AUDIT is "dark", separated by commas or spaces: a secret, like SHARE_BETA_USERS. */
+  AUDIT_BETA_USERS?: string;
+  /** "on" shows the verdict "not found in the whole text of the paper"; unset or anything else keeps it off until the retrieval-recall gate has passed (design 5.3). A gate. */
+  AUDIT_FULL_TEXT_ABSENT?: string;
+  /** The most all Citation Audit checks together may cost in a day, in US dollars: a positive number, else 5. Checks stop with the ordinary "limit reached" answer when it is reached (src/audit/allowance.ts). */
+  AUDIT_DAILY_USD?: string;
+  /** "1" opens the Citation Audit accuracy gate for a development or test run only (it is read only in development mode, and scripts/push-secrets.mjs never pushes it). Never set in production. */
+  AUDIT_GATE_BYPASS?: string;
   /**
    * Live presence and live updates in a shared paper (docs/design/paper-live.md; src/docs/live-flag.ts): "off" (unset) connects nothing (GET /api/v1/documents/:id/live answers 404, no write
    * calls the room), "dark" only the papers whose owner is in SHARE_BETA_USERS, "on" every paper whose owner may share. A gate: any other value is off, and the KV key flag:LIVE can only lower

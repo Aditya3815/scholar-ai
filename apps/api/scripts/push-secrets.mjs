@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const NEVER = new Set(["ENABLE_DEV_ROUTES", "DEV_IDP_URL", "QA_STUB"]);
+const NEVER = new Set(["ENABLE_DEV_ROUTES", "DEV_IDP_URL", "QA_STUB", "AUDIT_GATE_BYPASS"]);
 const dry = process.argv.includes("--dry");
 const root = fileURLToPath(new URL("..", import.meta.url));
 

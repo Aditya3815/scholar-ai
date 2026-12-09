@@ -35,6 +35,7 @@ const IntroPage = lazy(loadIntro);
 // The paper pages are not split off: they must open offline once reading offline is on.
 const VerifyPage = lazy(() => import("./components/verify/VerifyPage").then((m) => ({ default: m.VerifyPage })));
 const IdeaPage = lazy(() => import("./components/idea/IdeaPage").then((m) => ({ default: m.IdeaPage })));
+const AuditPage = lazy(() => import("./components/audit").then((m) => ({ default: m.AuditPage })));
 const LitscanPage = lazy(() => import("./components/litscan/LitscanPage").then((m) => ({ default: m.LitscanPage })));
 const AdminPage = lazy(() => import("./components/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
 const PrivacyPage = lazy(() => import("./components/legal/LegalPages").then((m) => ({ default: m.PrivacyPage })));
@@ -76,6 +77,7 @@ const routeFromPath = (): Route => {
   if (p === "/verify") return { view: "verify", docId: null };
   if (p === "/idea") return { view: "idea", docId: null };
   if ((p === "/literature-scan" || /^\/literature-scan\/shared\/[A-Za-z0-9_-]{43}$/.test(p))) return { view: "litscan", docId: null };
+  if (p === "/citation-audit" || /^\/s\/a\/[A-Za-z0-9_-]{43}$/.test(p)) return { view: "audit", docId: null };
   if (p === "/admin") return { view: "admin", docId: null };
   if (p === "/privacy") return { view: "privacy", docId: null };
   if (p === "/terms") return { view: "terms", docId: null };
@@ -88,7 +90,7 @@ const routeFromPath = (): Route => {
   if (m) return { view: "papers", docId: m[1] ?? null };
   return { view: "search", docId: null };
 };
-const TITLES: Record<View, string> = { search: "Sodhsetu", verify: "Verify references · Sodhsetu", papers: `${PAPERS_NAME} · Sodhsetu`, idea: "Idea Check · Sodhsetu", litscan: "Literature scan · Sodhsetu", admin: "Admin · Sodhsetu", privacy: "Privacy · Sodhsetu", terms: "Terms · Sodhsetu", how: "How we verify · Sodhsetu", library: "Library · Sodhsetu", settings: "Settings · Sodhsetu" };
+const TITLES: Record<View, string> = { search: "Sodhsetu", verify: "Verify references · Sodhsetu", papers: `${PAPERS_NAME} · Sodhsetu`, idea: "Idea Check · Sodhsetu", litscan: "Literature scan · Sodhsetu", audit: "Citation Audit · Sodhsetu", admin: "Admin · Sodhsetu", privacy: "Privacy · Sodhsetu", terms: "Terms · Sodhsetu", how: "How we verify · Sodhsetu", library: "Library · Sodhsetu", settings: "Settings · Sodhsetu" };
 
 export function App() {
   const { state, run, reset } = useSearch();
@@ -132,7 +134,7 @@ export function App() {
   const navigate = useCallback(
     (next: View, docId: string | null = null) => {
       if (next === view && docId === route.docId) return;
-      const path = next === "verify" ? "/verify" : next === "idea" ? "/idea" : next === "litscan" ? "/literature-scan" : next === "library" ? "/library" : next === "settings" ? "/settings" : next === "admin" ? "/admin" : next === "privacy" ? "/privacy" : next === "terms" ? "/terms" : next === "how" ? "/how-we-verify" : next === "papers" ? (docId ? `/papers/${docId}` : "/papers") : state.status === "idle" ? "/" : `/?q=${encodeURIComponent(query)}`;
+      const path = next === "verify" ? "/verify" : next === "idea" ? "/idea" : next === "litscan" ? "/literature-scan" : next === "audit" ? "/citation-audit" : next === "library" ? "/library" : next === "settings" ? "/settings" : next === "admin" ? "/admin" : next === "privacy" ? "/privacy" : next === "terms" ? "/terms" : next === "how" ? "/how-we-verify" : next === "papers" ? (docId ? `/papers/${docId}` : "/papers") : state.status === "idle" ? "/" : `/?q=${encodeURIComponent(query)}`;
       history.pushState(null, "", path);
       setRoute({ view: next, docId });
       window.scrollTo(0, 0);
@@ -282,6 +284,8 @@ export function App() {
         <AdminPage />
       ) : view === "idea" ? (
         <IdeaPage />
+      ) : view === "audit" ? (
+        <AuditPage />
       ) : view === "litscan" ? (
         <LitscanPage />
       ) : view === "library" ? (

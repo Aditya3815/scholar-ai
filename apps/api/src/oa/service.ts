@@ -7,7 +7,7 @@ import type { SseSession } from "../sse";
 import { isPermissiveLicense } from "./jats";
 import { sourceDepsFor } from "./deps";
 import { fetchArxivMeta, lookupByDoi, lookupOpenAlexAbstract } from "./sources";
-import { claimAttempt, claimRefresh, createPaper, failIfStale, getPaper, instanceId, keepOld, keyHash, markFailed, readyChunks, refundDaily, setInstance, takeDaily, type OaRow } from "./store";
+import { claimAttempt, claimRefresh, createPaper, failIfStale, getPaper, instanceId, keepOld, keyHash, markFailed, readyChunks, refundDaily, setInstance, takeDaily, touchRead, type OaRow } from "./store";
 import { isRetracted } from "../search/retraction-service";
 import { askOutcome, countOutcome } from "../outcomes";
 import type { EnvPick } from "../platform/env";
@@ -57,6 +57,43 @@ async function refreshIfOld(env: OaEnv, key: string): Promise<void> {
   }
 }
 
+/**
+ * A paper new to the index: it counts against the person's day (two limits, theirs and one for the whole service as an emergency brake) and its row is made. `capped` says the person was
+ * refused by a limit (they are answered from the abstract); a paper already in the index is free and comes back as it is.
+ */
+async function admitPaper(db: D1Database, userId: string, ref: OaRef, key: string): Promise<{ row: OaRow | null; capped: boolean }> {
+  const row = await getPaper(db, key);
+  if (row) return { row, capped: false };
+  const everyone = await takeDaily(db, EVERYONE, today(), OA_NEW_PAPERS_PER_DAY_ALL);
+  const mine = everyone && (await takeDaily(db, userId, today(), OA_NEW_PAPERS_PER_DAY));
+  if (everyone && !mine) await refundDaily(db, EVERYONE, today()); // the first was counted and the second refused: give it back
+  if (!mine) return { row: null, capped: true };
+  if (!(await createPaper(db, key, ref))) await Promise.all([refundDaily(db, userId, today()), refundDaily(db, EVERYONE, today())]);
+  return { row: await getPaper(db, key), capped: false };
+}
+
+/** Starts the reading of a paper that is idle (queued, failed or evicted); one that is being read, or is ready, is left as it is. `startedByMe` says this call started it. */
+async function startIfIdle(env: OaEnv, key: string, row: OaRow): Promise<{ row: OaRow; startedByMe: boolean }> {
+  if (!(row.status === "queued" || row.status === "failed" || row.status === "evicted")) return { row, startedByMe: false };
+  const db = env.DB;
+  let startedByMe = false;
+  const attempt = await claimAttempt(db, key, Date.now());
+  if (attempt !== null) {
+    const id = instanceId(await keyHash(key), attempt);
+    try {
+      await env.OA_INGEST.create({ id, params: { key, attempt } });
+      await setInstance(db, key, id);
+      startedByMe = true;
+    } catch (e) {
+      if (!/already_exists|already exists/i.test(e instanceof Error ? e.message : String(e))) {
+        console.error(JSON.stringify({ level: "error", msg: "oa_start_failed", error: e instanceof Error ? e.name : "unknown" }));
+        await markFailed(db, key, "internal", Date.now());
+      }
+    }
+  }
+  return { row: (await getPaper(db, key)) ?? row, startedByMe };
+}
+
 /** How far along a reading is, 0 to 1, for the progress line. */
 export function progressOf(r: Pick<OaRow, "status" | "chunk_count" | "done_chunks">): number {
   switch (r.status) {
@@ -90,40 +127,15 @@ export async function askOpenAccess(env: OaEnv, a: { userId: string; ref: OaRef;
     let row = await getPaper(db, key);
     if (isWorking(row) && (await failIfStale(db, key, Date.now()))) row = await getPaper(db, key);
 
-    // a paper new to the index: it counts against the person's day (a paper that is already there is free)
+    // a paper new to the index counts against the person's day; one that is idle (queued, failed, evicted) is started
     let startedByMe = false;
     if (!row) {
-      // two limits: the person's own, and one for the whole service (an emergency brake); a refused person is answered from the abstract
-      const everyone = await takeDaily(db, EVERYONE, today(), OA_NEW_PAPERS_PER_DAY_ALL);
-      const mine = everyone && (await takeDaily(db, a.userId, today(), OA_NEW_PAPERS_PER_DAY));
-      if (everyone && !mine) await refundDaily(db, EVERYONE, today()); // the first was counted and the second refused: give it back
-      if (mine) {
-        if (!(await createPaper(db, key, ref))) await Promise.all([refundDaily(db, a.userId, today()), refundDaily(db, EVERYONE, today())]);
-        row = await getPaper(db, key);
-      } else {
-        return void (await answerFromAbstract(env, s, { key, ref, reason: "daily_cap", clientAbstract, question, embed, subject: a.userId, abort, deps }));
-      }
+      const admitted = await admitPaper(db, a.userId, ref, key);
+      if (admitted.capped) return void (await answerFromAbstract(env, s, { key, ref, reason: "daily_cap", clientAbstract, question, embed, subject: a.userId, abort, deps }));
+      row = admitted.row;
     }
     if (!row) return void (await err("internal_error", "Something went wrong"));
-
-    // start the reading, or join the one that is going
-    if (row.status === "queued" || row.status === "failed") {
-      const attempt = await claimAttempt(db, key, Date.now());
-      if (attempt !== null) {
-        const id = instanceId(await keyHash(key), attempt);
-        try {
-          await env.OA_INGEST.create({ id, params: { key, attempt } });
-          await setInstance(db, key, id);
-          startedByMe = true;
-        } catch (e) {
-          if (!/already_exists|already exists/i.test(e instanceof Error ? e.message : String(e))) {
-            console.error(JSON.stringify({ level: "error", msg: "oa_start_failed", error: e instanceof Error ? e.name : "unknown" }));
-            await markFailed(db, key, "internal", Date.now());
-          }
-        }
-      }
-      row = (await getPaper(db, key)) ?? row;
-    }
+    ({ row, startedByMe } = await startIfIdle(env, key, row));
 
     // wait for it, telling how far it has got
     let last = "";
@@ -152,6 +164,7 @@ export async function askOpenAccess(env: OaEnv, a: { userId: string; ref: OaRef;
     await send({ type: "paper", key, title: row.title, source: (row.source ?? "pdf") as OaSource, license: row.license, permissive: isPermissiveLicense(row.license), ...(retracted ? { retracted: true } : {}) });
     // the chunks are read first, then (if the copy is old) the refresh is started: the answer is made from the copy as it is now
     const chunks = await readyChunks(db, key);
+    await touchRead(db, key, Date.now());
     await refreshIfOld(env, key);
     await ask(env, s, { chunks, question, embed, subject: a.userId, abort, deps });
   } catch (e) {
@@ -228,4 +241,54 @@ async function answerFromAbstract(env: OaEnv, s: AskSession, a: { key: string; r
   await ask(env, s, { basis: "abstract", chunks, question: a.question, embed: a.embed, subject: a.subject, abort: a.abort, deps: a.deps });
 }
 
-export const oaService = { ask: askOpenAccess, readRef, progressOf, abstractFor };
+/**
+ * A paper for the Citation Audit, in one step and without waiting (the browser asks again while it is being read): ready (its passages), pending (being read now, or just started), from its
+ * abstract (the full text cannot be read, or the person's day of new papers is used), or with nothing to read. Counted and started exactly as "Ask this paper" does, and a ready paper's
+ * passages are marked as read today (they are not evicted while people use them). Reads nothing about the person and writes nothing of the claim.
+ */
+export type PaperForCheck =
+  | { state: "ready"; chunks: (StoredChunk & { section?: string })[]; pages: number | null; license: string | null; title: string | null; retracted: boolean; /** which text this is: the content hash of the file it was read from */ textVersion: string }
+  | { state: "pending" }
+  | { state: "abstract"; abstract: string; title: string | null; retracted: boolean }
+  | { state: "none"; retracted: boolean };
+
+export async function readPaperForCheck(env: OaEnv, a: { userId: string; ref: OaRef; key: string; deps: Pick<AskDeps, "fetch"> }): Promise<PaperForCheck> {
+  const db = env.DB;
+  let row = await getPaper(db, a.key);
+  if (isWorking(row) && (await failIfStale(db, a.key, Date.now()))) row = await getPaper(db, a.key);
+  let capped = false;
+  if (!row) {
+    const admitted = await admitPaper(db, a.userId, a.ref, a.key);
+    capped = admitted.capped;
+    row = admitted.row;
+  }
+  if (row && !capped) row = (await startIfIdle(env, a.key, row)).row;
+  if (row && isWorking(row)) return { state: "pending" };
+  const retracted = await retractedNow(env, a.ref, a.deps.fetch.crossref);
+  if (row && row.status === "ready") {
+    const chunks = await readyChunks(db, a.key);
+    await touchRead(db, a.key, Date.now());
+    await refreshIfOld(env, a.key);
+    return { state: "ready", chunks, pages: row.pages, license: row.license, title: row.title, retracted, textVersion: row.content_hash ?? "ready" };
+  }
+  const looked = await abstractFor(env, a.ref, a.deps.fetch.papers);
+  const abstract = looked.abstract.slice(0, MAX_OA_ABSTRACT_CHARS);
+  return abstract.length >= 40 ? { state: "abstract", abstract, title: row?.title ?? looked.title, retracted } : { state: "none", retracted };
+}
+
+/**
+ * Which version of a paper's text is in the shared index right now, without starting anything: the content hash of a ready paper, else null. Used to look a verdict up in the browser's cache before
+ * any model is asked (design 5.2 step 8). Reads the index only; nothing is counted, started or written.
+ */
+export async function textVersionOf(env: Pick<OaEnv, "DB">, key: string): Promise<string | null> {
+  const row = await getPaper(env.DB, key);
+  return row && row.status === "ready" ? (row.content_hash ?? "ready") : null;
+}
+
+/** The licence the index has for a paper, null when the paper is not in it (or has none). Reads the index only. */
+export async function licenseOf(env: Pick<OaEnv, "DB">, key: string): Promise<string | null> {
+  const row = await getPaper(env.DB, key);
+  return row && row.status === "ready" ? row.license : null;
+}
+
+export const oaService = { ask: askOpenAccess, readRef, progressOf, abstractFor, readPaperForCheck, textVersionOf, licenseOf };

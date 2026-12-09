@@ -497,6 +497,14 @@ const FLAG_SENTENCES: readonly (FlagSentence & { flag: SwitchName })[] = [
     sentence:
       "You can share one of your papers, with its highlights and notes, with people you name by e-mail, or with anyone who has its link. We keep the e-mail addresses you add, so that the right person can open it, until you remove them or stop sharing. People you share with see the paper and its notes, not your other papers or your questions to the AI. Comments are kept with the paper and deleted with it. A link can be reset or switched off at any time, and stops working at once. When you add someone, an invitation is sent to that address through our e-mail service. It shows your name, the paper's title, a small picture of its first page and any message you add; the address, the picture and the message are used only to send that invitation and are not kept.",
   },
+  // The Citation Audit (docs/pilot/citation-audit, design 5.6). DRAFT wording for the owner to approve: it must be on the page before AUDIT leaves off, and it names no vendor. Pinned at dark and on
+  // only: the release commit that sets AUDIT to dark adds it to the page (plan, Task 3.9, which also adds what Share and Donate keep). Each clause is true of the code as it is now.
+  {
+    flag: "AUDIT",
+    at: ["dark", "on"],
+    sentence:
+      "You can check the citations of a draft against the papers they cite. The paragraph you paste is read by an AI service that does not keep it or train on it, and we do not store it: your draft and the verdicts stay in your browser. We keep only how many citations you checked each day.",
+  },
   // Live presence in a shared paper (docs/design/paper-live.md 3, the owner approved the words on 20 Nov 2026): on the page before LIVE leaves off, as READER's and SHARE's: pinned at every
   // position. Drop "off" once LIVE is on in production.
   {

@@ -51,14 +51,14 @@ export async function createPaper(db: D1Database, key: string, ref: OaRef): Prom
 }
 
 /**
- * Claims the right to start a reading: only for a row nobody has started (attempt 0), or one that failed and whose wait is over. Returns the number of the try, or null if
+ * Claims the right to start a reading: only for a row nobody has started (attempt 0), one that failed and whose wait is over, or one that was evicted (its passages were deleted for want of a reader: there is nothing to wait for). Returns the number of the try, or null if
  * someone else has it, it is being read, or it is finished for good. One statement, so two askers cannot both win.
  */
 export async function claimAttempt(db: D1Database, key: string, now: number): Promise<number | null> {
   const r = await db
     .prepare(
       `UPDATE oa_papers SET attempt = attempt + 1, status = 'queued', reason = NULL, instance = NULL, done_chunks = 0, retry_after = NULL, updated_at = ?2
-       WHERE key = ?1 AND ((attempt = 0 AND status = 'queued') OR (status = 'failed' AND (retry_after IS NULL OR retry_after <= ?2))) RETURNING attempt`,
+       WHERE key = ?1 AND ((attempt = 0 AND status = 'queued') OR (status = 'failed' AND (retry_after IS NULL OR retry_after <= ?2)) OR status = 'evicted') RETURNING attempt`,
     )
     .bind(key, sqlTime(now))
     .first<{ attempt: number }>();
@@ -172,3 +172,39 @@ export async function takeDaily(db: D1Database, userId: string, day: string, max
   return (r.meta?.changes ?? 0) === 1;
 }
 export const refundDaily = (db: D1Database, userId: string, day: string) => db.prepare("UPDATE oa_daily SET n = MAX(0, n - 1) WHERE user_id = ?1 AND day = ?2").bind(userId, day).run();
+
+/** Passages of a paper not read for this long are deleted by the nightly job (migration 0036). */
+export const EVICT_AFTER_DAYS = 30;
+export const EVICT_BATCH = 500;
+
+/** Notes that a ready paper's passages were used today: at most one write a day per paper. True if it wrote. */
+export async function touchRead(db: D1Database, key: string, now: number): Promise<boolean> {
+  const r = await db
+    .prepare("UPDATE oa_papers SET last_read_at = ?2 WHERE key = ?1 AND status = 'ready' AND (last_read_at IS NULL OR substr(last_read_at, 1, 10) < substr(?2, 1, 10))")
+    .bind(key, sqlTime(now))
+    .run();
+  return (r.meta?.changes ?? 0) === 1;
+}
+
+/**
+ * Deletes the passages of ready papers not read for EVICT_AFTER_DAYS (a paper never read counts from the day it became ready) and marks them `evicted`; the file in R2 stays. At most `limit`
+ * papers a run, the rest the next night. Each paper is one batch (a transaction) that checks the date again, so a paper read between the choosing and the deleting keeps its passages.
+ * A paper being refreshed is left alone. Returns how many were evicted.
+ */
+export async function evictStale(db: D1Database, now: number, opts: { days?: number; limit?: number; onlyKeys?: readonly string[] } = {}): Promise<number> {
+  const cutoff = sqlTime(now - (opts.days ?? EVICT_AFTER_DAYS) * 86_400_000);
+  const limit = opts.limit ?? EVICT_BATCH;
+  const stale = "status = 'ready' AND refresh_at IS NULL AND COALESCE(last_read_at, ready_at) < ?1";
+  const keys = opts.onlyKeys
+    ? [...opts.onlyKeys]
+    : ((await db.prepare(`SELECT key FROM oa_papers WHERE ${stale} ORDER BY COALESCE(last_read_at, ready_at) LIMIT ?2`).bind(cutoff, limit).all<{ key: string }>()).results ?? []).map((r) => r.key);
+  let evicted = 0;
+  for (const key of keys) {
+    const [, upd] = await db.batch([
+      db.prepare(`DELETE FROM oa_chunks WHERE paper_key = ?2 AND EXISTS (SELECT 1 FROM oa_papers WHERE key = ?2 AND ${stale})`).bind(cutoff, key),
+      db.prepare(`UPDATE oa_papers SET status = 'evicted', chunk_count = 0, done_chunks = 0, updated_at = ?3 WHERE key = ?2 AND ${stale}`).bind(cutoff, key, sqlTime(now)),
+    ]);
+    if ((upd?.meta?.changes ?? 0) === 1) evicted++;
+  }
+  return evicted;
+}
