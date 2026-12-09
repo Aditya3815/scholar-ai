@@ -1,6 +1,5 @@
 import { words } from "@scholar/shared";
 import type { StoredChunk } from "../docs/qa";
-import { cosine, keywords } from "../docs/vector";
 
 /**
  * Which passages of a paper the audit judge is shown for one claim (design 4.2). Unlike chat, every passage is scored (no pre-filter, no reference-list discount) and the
@@ -25,6 +24,24 @@ export const AUDIT_TOP_K = 8;
 export const NUMBER_WEIGHT = 3;
 /** Fewer characters than this per page means the extraction lost text. A choice of this code, not measured; the pilot reports how often it fires. */
 export const MIN_CHARS_PER_PAGE = 400;
+
+// The layering rule keeps audit/ from importing docs/ past its service.ts, so the two small helpers of docs/vector.ts that retrieval needs are written here: the same stop words, so a claim is
+// reduced to the same content words as a chat question, and plain cosine.
+const STOP = new Set(
+  "a an the of in on at to for from by with and or but not is are was were be been being this that these those it its as into than then so such which who whom what when where why how do does did can could should would may might will shall we our us you your they their there here about over under between across per via also using used use paper study".split(" "),
+);
+const keywords = (s: string): string[] => [...new Set(words(s).filter((w) => w.length > 2 && !STOP.has(w)))];
+
+function cosine(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  if (a.length !== b.length || a.length === 0) return 0;
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i]! * b[i]!;
+    na += a[i]! * a[i]!;
+    nb += b[i]! * b[i]!;
+  }
+  return na && nb ? dot / Math.sqrt(na * nb) : 0;
+}
 
 const K1 = 1.2;
 const B = 0.75;
