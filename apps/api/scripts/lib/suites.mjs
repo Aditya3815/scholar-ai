@@ -45,6 +45,7 @@ export const SUITES = [
   { label: "browser: papers", file: "web/e2e/papers.mjs", browser: true, reset: true, needs: { READER: ["off"] } },
   { label: "browser: scanned papers", file: "web/e2e/scan.mjs", browser: true, reset: true, needs: { READER: ["off"] } },
   { label: "browser: idea check", file: "web/e2e/idea.mjs", browser: true, reset: true },
+  { label: "browser: citation audit", file: "web/e2e/audit.mjs", browser: true, reset: true },
   { label: "browser: admin and reports", file: "web/e2e/admin.mjs", browser: true, reset: true },
   { label: "browser: legal pages", file: "web/e2e/legal.mjs", browser: true, reset: false },
   { label: "browser: workspace (new look)", file: "web/e2e/workspace.mjs", browser: true, reset: true, needs: { READER: ["off"] } },

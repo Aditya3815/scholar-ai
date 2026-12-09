@@ -4,9 +4,9 @@
  * is a safety net or a convenience, and the app works without it.
  */
 const DB = "scholar";
-const VERSION = 2;
-export type Store = "pendingInk" | "chats";
-const STORES: Store[] = ["pendingInk", "chats"];
+const VERSION = 3;
+export type Store = "pendingInk" | "chats" | "audit";
+const STORES: Store[] = ["pendingInk", "chats", "audit"];
 
 function open(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
