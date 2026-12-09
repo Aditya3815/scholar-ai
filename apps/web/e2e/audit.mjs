@@ -63,7 +63,7 @@ async function stub(page, { status, calls }) {
     if (path === "/share" || path.startsWith("/share/") || path.startsWith("/shared/")) return route.fallback();
     const body = route.request().method() === "POST" ? route.request().postDataJSON() : null;
     calls.push({ path, body });
-    if (path === "/status") return status ? route.fulfill({ json: status }) : route.fulfill({ status: 404, json: { type: "not_found", title: "Not found", status: 404 } });
+    if (path === "/status") return status ? route.fulfill({ json: status }) : route.fulfill({ json: { on: false } });
     if (path === "/claims") {
       const spans = [...body.paragraph.matchAll(/[^.]+\./g)].map((m) => ({ start: m.index + (m[0].length - m[0].trimStart().length), end: m.index + m[0].length, markerIdx: [] }));
       for (const s of spans) s.markerIdx = body.markers.flatMap((mk, i) => (mk.start >= s.start && mk.end <= s.end ? [i] : []));

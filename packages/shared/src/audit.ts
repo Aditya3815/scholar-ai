@@ -36,6 +36,8 @@ export type AuditResult = {
 
 /** What the page learns before it starts: whether the audit is on for this account, its limits, the judge version that is running, and whether its accuracy gate is open. */
 export type AuditStatus = { on: true; cap: number; daily: number; judgeVersion: string; gateOpen: boolean; fullTextAbsentAllowed: boolean };
+/** What the status route answers: the status above, or `{ on: false }` while the audit is off (or not on for this account). */
+export type AuditStatusReply = AuditStatus | { on: false };
 
 /** The answer to "which paper does this reference name, and is its text already read?": no model, no ingest. `textVersion` is null while the paper is not ready. */
 export type AuditPeek = { doi: string | null; textVersion: string | null };

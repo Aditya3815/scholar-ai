@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { SHARE_MAX_ACTIVE } from "@scholar/shared";
 import { requireUser, type Door } from "../auth/service";
-import { AUDIT_CAP, AUDIT_DAILY, AUDIT_FLAG_CATEGORIES, AUDIT_VERDICTS, cleanDoi, oaKey, type AuditFlagCategory, type AuditPeek, type AuditStatus, type AuditVerdict, type EvidenceKind } from "@scholar/shared";
+import { AUDIT_CAP, AUDIT_DAILY, AUDIT_FLAG_CATEGORIES, AUDIT_VERDICTS, cleanDoi, oaKey, type AuditFlagCategory, type AuditPeek, type AuditStatus, type AuditStatusReply, type AuditVerdict, type EvidenceKind } from "@scholar/shared";
 import { oaService } from "../oa/service";
 import { allows } from "../ratelimit";
 import { readReference, verifyReferenceService } from "../references/service";
@@ -32,8 +32,10 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 const notFound = (c: Parameters<typeof deny>[0]) => deny(c, 404, "not_found", "Not found");
 
-// While the audit is off none of it exists, for anybody, signed in or not.
+// While the audit is off none of it exists, for anybody, signed in or not. The one exception is /status: every signed-in page load asks it, and a 404 there is an error in every visitor's console,
+// so it answers `{ on: false }` (a 200 that says nothing but "not for you") and the rest stay 404.
 auditRoutes.use("*", async (c, next) => {
+  if (c.req.path.endsWith("/audit/status")) return next();
   if (!(await auditSwitchedOn(c.env))) return notFound(c);
   await next();
 });
@@ -211,11 +213,11 @@ auditRoutes.post("/combine", async (c) => {
   }
 });
 
-/** What the page needs before it starts. The audit's routes do not exist while it is off, so a 404 here is how the page learns it is off (and the rail shows no link). */
+/** What the page needs before it starts. While the audit is off, or not on for this account, the answer is `{ on: false }` (the page then draws nothing: no rail link). */
 auditRoutes.get("/status", async (c) => {
   const door = await requireUser(c, { signIn: DOOR.signIn });
   if (door instanceof Response) return door;
-  if (!(await auditOnFor(c.env, door.user.id))) return notFound(c);
+  if (!(await auditSwitchedOn(c.env)) || !(await auditOnFor(c.env, door.user.id))) return c.json({ on: false } satisfies AuditStatusReply);
   const status: AuditStatus = {
     on: true,
     cap: AUDIT_CAP,

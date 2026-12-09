@@ -330,10 +330,14 @@ describe("POST /api/v1/audit/combine", () => {
 
 describe("GET /api/v1/audit/status", () => {
   const status = (o: Opts = {}) => post({ audit: "on", path: "/status", method: "GET", ...o });
-  it("does not exist while AUDIT is off or for an account not on the list, and needs a sign-in", async () => {
-    expect((await status({ audit: "off" })).status).toBe(404);
-    expect((await status({ audit: "dark", beta: OTHER })).status).toBe(404);
+  it("says `on: false` (a 200, so no visitor's console shows an error) while AUDIT is off or for an account not on the list, and needs a sign-in", async () => {
+    for (const o of [{ audit: "off" }, { audit: "dark", beta: OTHER }] as Opts[]) {
+      const r = await status(o);
+      expect([r.status, r.json]).toEqual([200, { on: false }]);
+    }
     expect((await status({ signedIn: false })).status).toBe(401);
+    // every other route stays a 404 while it is off
+    expect((await post({ audit: "off", path: "/shares", method: "GET" })).status).toBe(404);
   });
   it("tells the page its limits, the judge version and whether the gate is open (without the privacy note read)", async () => {
     const closed = await status({ ack: false });

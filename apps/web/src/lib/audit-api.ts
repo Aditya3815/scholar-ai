@@ -1,5 +1,5 @@
-import type { AuditFlagRequest, AuditPeek, AuditResult, AuditShareListItem, AuditShareReply, AuditShareRequest, AuditStatus, AuditVerdict, SharedReport } from "@scholar/shared";
-import { ApiError, api, send } from "./api/client";
+import type { AuditFlagRequest, AuditPeek, AuditResult, AuditShareListItem, AuditShareReply, AuditShareRequest, AuditStatus, AuditStatusReply, AuditVerdict, SharedReport } from "@scholar/shared";
+import { api, send } from "./api/client";
 
 /** What the audit's routes answer (apps/api/src/audit/routes.ts). The orchestration (audit-run.ts) takes these as a port, so it is tested without a network. */
 export type ClaimSpan = { start: number; end: number; markerIdx: number[] };
@@ -26,9 +26,9 @@ export const auditApi: AuditApi = {
 /** The audit's status for this account, or null when it is not available to them (off, not on the list, or signed out): the page then shows nothing of it. */
 export async function fetchAuditStatus(signal?: AbortSignal): Promise<AuditStatus | null> {
   try {
-    return await api<AuditStatus>(`${BASE}/status`, { signal });
-  } catch (e) {
-    if (e instanceof ApiError && (e.status === 404 || e.status === 401)) return null;
+    const reply = await api<AuditStatusReply>(`${BASE}/status`, { signal });
+    return reply.on === true ? reply : null;
+  } catch {
     return null;
   }
 }
