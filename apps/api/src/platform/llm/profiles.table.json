@@ -782,6 +782,55 @@
    }
   ]
  },
+ "auditClaims": {
+  "kind": "complete",
+  "ai": [
+   {
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "SYSTEM TEXT"
+      },
+      {
+       "role": "user",
+       "content": "USER TEXT"
+      }
+     ],
+     "max_tokens": 123,
+     "temperature": 0,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "output",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ok": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "timeoutsMs": [
+   30000
+  ],
+  "ledger": [
+   {
+    "subject": "user-1",
+    "task": "verify",
+    "sensitivity": "private",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "ok": 1,
+    "label": "the_caller_label"
+   }
+  ]
+ },
  "devJudge (model, reasoning, 7000 ms)": {
   "kind": "stream",
   "ai": [
@@ -3919,6 +3968,202 @@
   ],
   "timeoutsMs": [
    25000
+  ],
+  "ledger": [
+   {
+    "subject": "user-1",
+    "task": "verify",
+    "sensitivity": "private",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "ok": 1,
+    "label": "the_caller_label"
+   }
+  ]
+ },
+ "auditClaims + development overrides": {
+  "kind": "complete",
+  "ai": [
+   {
+    "model": "@cf/test/verify-model",
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "SYSTEM TEXT"
+      },
+      {
+       "role": "user",
+       "content": "USER TEXT"
+      }
+     ],
+     "max_tokens": 123,
+     "temperature": 0,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "output",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ok": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "timeoutsMs": [
+   30000
+  ],
+  "ledger": [
+   {
+    "subject": "user-1",
+    "task": "verify",
+    "sensitivity": "private",
+    "model": "@cf/test/verify-model",
+    "ok": 1,
+    "label": "the_caller_label"
+   }
+  ]
+ },
+ "auditClaims + overrides that are not models": {
+  "kind": "complete",
+  "ai": [
+   {
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "SYSTEM TEXT"
+      },
+      {
+       "role": "user",
+       "content": "USER TEXT"
+      }
+     ],
+     "max_tokens": 123,
+     "temperature": 0,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "output",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ok": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "timeoutsMs": [
+   30000
+  ],
+  "ledger": [
+   {
+    "subject": "user-1",
+    "task": "verify",
+    "sensitivity": "private",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "ok": 1,
+    "label": "the_caller_label"
+   }
+  ]
+ },
+ "auditClaims + overrides without ENABLE_DEV_ROUTES": {
+  "kind": "complete",
+  "ai": [
+   {
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "SYSTEM TEXT"
+      },
+      {
+       "role": "user",
+       "content": "USER TEXT"
+      }
+     ],
+     "max_tokens": 123,
+     "temperature": 0,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "output",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ok": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "timeoutsMs": [
+   30000
+  ],
+  "ledger": [
+   {
+    "subject": "user-1",
+    "task": "verify",
+    "sensitivity": "private",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "ok": 1,
+    "label": "the_caller_label"
+   }
+  ]
+ },
+ "auditClaims + reasoning only": {
+  "kind": "complete",
+  "ai": [
+   {
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "SYSTEM TEXT"
+      },
+      {
+       "role": "user",
+       "content": "USER TEXT"
+      }
+     ],
+     "max_tokens": 123,
+     "temperature": 0,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "output",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ok": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "timeoutsMs": [
+   30000
   ],
   "ledger": [
    {

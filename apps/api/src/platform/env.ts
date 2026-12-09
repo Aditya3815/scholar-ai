@@ -75,6 +75,15 @@ type SecretsAndVariables = {
    */
   SHARE?: string;
   /**
+   * The Citation Audit (docs/superpowers/specs/2026-12-06-citation-audit-design.md; src/audit/flag.ts): "off" (unset) is as before it existed (its routes answer 404), "dark" lets the accounts
+   * of AUDIT_BETA_USERS use it, "on" everyone. A gate: any other value is off, and the KV key flag:AUDIT can only lower it.
+   */
+  AUDIT?: string;
+  /** The account ids that may use the Citation Audit while AUDIT is "dark", separated by commas or spaces: a secret, like SHARE_BETA_USERS. */
+  AUDIT_BETA_USERS?: string;
+  /** "on" shows the verdict "not found in the whole text of the paper"; unset or anything else keeps it off until the retrieval-recall gate has passed (design 5.3). A gate. */
+  AUDIT_FULL_TEXT_ABSENT?: string;
+  /**
    * Live presence and live updates in a shared paper (docs/design/paper-live.md; src/docs/live-flag.ts): "off" (unset) connects nothing (GET /api/v1/documents/:id/live answers 404, no write
    * calls the room), "dark" only the papers whose owner is in SHARE_BETA_USERS, "on" every paper whose owner may share. A gate: any other value is off, and the KV key flag:LIVE can only lower
    * it. It needs SHARE: with SHARE off it is off. Its privacy sentence is pinned at every position (legal-match.test.ts).

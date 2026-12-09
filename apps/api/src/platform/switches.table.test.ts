@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { SWITCHES, flag, killSwitch, type GateName, type KillName } from "./switches";
@@ -6,6 +6,7 @@ import { checkClaimAllowedFor, mcpMode } from "../mcp/flag";
 import { readerOnFor } from "../docs/reader-flag";
 import { shareOnFor } from "../docs/share-flag";
 import { liveOnFor } from "../docs/live-flag";
+import { auditOnFor } from "../audit/flag";
 import { readTrending } from "../trending/routes";
 import { runTrending } from "../trending/job";
 import { fakeKv } from "../trending/fake-kv";
@@ -25,7 +26,7 @@ const kvStates = (): KvState[] => [
   { label: "(throws)", cache: { get: async () => { throw new Error("503"); } } as unknown as KVNamespace },
 ];
 
-const GATES = ["CHAT_COUNTERS", "CHAT_FAILPOLICY", "CHAT_SAFETY", "CHAT_CLEAN", "CHAT_FLOOR", "CHAT_THINK", "SEARCH_SEMANTIC", "CHAT_UNDERSTAND", "CHAT_UNDERSTAND_VISITORS", "CHAT_TOOLS", "MCP", "MCP_CHECK_CLAIM", "READER", "SHARE", "LIVE"] as const;
+const GATES = ["CHAT_COUNTERS", "CHAT_FAILPOLICY", "CHAT_SAFETY", "CHAT_CLEAN", "CHAT_FLOOR", "CHAT_THINK", "SEARCH_SEMANTIC", "CHAT_UNDERSTAND", "CHAT_UNDERSTAND_VISITORS", "CHAT_TOOLS", "MCP", "MCP_CHECK_CLAIM", "READER", "SHARE", "LIVE", "AUDIT", "AUDIT_FULL_TEXT_ABSENT"] as const;
 type Gate = (typeof GATES)[number];
 
 /** The reading of one gate, as every caller makes it: through the registry. */
@@ -53,6 +54,10 @@ async function gateTable(name: Gate) {
       if (name === "SHARE") {
         const withUsers = { ...env, SHARE_BETA_USERS: "u-in" };
         cell += `; a listed owner may share ${await shareOnFor(withUsers as never, "u-in")}, another ${await shareOnFor(withUsers as never, "u-out")}`;
+      }
+      if (name === "AUDIT") {
+        const withUsers = { ...env, AUDIT_BETA_USERS: "u-in" };
+        cell += `; a listed account may use it ${await auditOnFor(withUsers as never, "u-in")}, another ${await auditOnFor(withUsers as never, "u-out")}`;
       }
       if (name === "LIVE") {
         // LIVE needs SHARE: with SHARE on, then with SHARE off (the same KV answers for both names)
@@ -137,6 +142,8 @@ describe("every switch, at every position and every KV lowering, stands where it
 
   it("matches switches.table.json, written from the code before the change", async () => {
     const table = await wholeTable();
+    // WRITE_SWITCH_TABLE=1 writes the table again: only for a switch that is new (say so in the commit), never to make a changed one pass
+    if (process.env.WRITE_SWITCH_TABLE === "1") writeFileSync(TABLE_FILE, JSON.stringify(table, null, 1) + "\n");
     expect(table).toEqual(JSON.parse(readFileSync(TABLE_FILE, "utf8")));
   });
 });

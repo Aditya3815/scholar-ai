@@ -31,6 +31,8 @@ export const PROFILES = {
   ideaCompare: stream("ideaCompare", "qa", { timeoutMs: 90_000 }),
   /** Idea Check's second reading (idea/insights.ts): the longest answer (about 80 s with the real model). */
   ideaInsights: stream("ideaInsights", "qa", { timeoutMs: 150_000 }),
+  /** The Citation Audit's claim finder (audit/claims.ts): a paragraph of a draft in, the quoted claims out; the verify task's models, which copy text exactly. */
+  auditClaims: complete("auditClaims", "verify", { timeoutMs: 30_000 }),
   /** A literature scan's plan (litscan/plan.ts). */
   litscanPlan: complete("litscanPlan", "qa", { timeoutMs: 45_000 }),
   /** The answer of one sub-question of a scan (litscan/worker.ts). */
