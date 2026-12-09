@@ -19,6 +19,7 @@ vi.mock("../platform/llm/profiles", async (importOriginal) => {
 const svc = vi.hoisted(() => ({
   verify: null as null | ((text: string) => Promise<{ result: Record<string, unknown>; cached: boolean }>),
   paper: null as null | ((a: { userId: string; ref: { doi?: string }; key: string }) => Promise<unknown>),
+  version: null as null | ((key: string) => Promise<string | null>),
   judge: null as null | ((req: { user: string }) => Promise<{ json: unknown; model: string }>),
   direction: null as null | ((req: { user: string }) => Promise<{ json: unknown; model: string }>),
   verifyCalls: [] as string[],
@@ -29,7 +30,7 @@ vi.mock("../references/service", async (importOriginal) => {
 });
 vi.mock("../oa/service", async (importOriginal) => {
   const real = await importOriginal<typeof import("../oa/service")>();
-  return { ...real, oaService: { ...real.oaService, readPaperForCheck: async (_env: unknown, a: never) => (svc.paper ? svc.paper(a) : real.oaService.readPaperForCheck(_env as never, a)) } };
+  return { ...real, oaService: { ...real.oaService, readPaperForCheck: async (_env: unknown, a: never) => (svc.paper ? svc.paper(a) : real.oaService.readPaperForCheck(_env as never, a)), textVersionOf: async (_env: unknown, key: string) => (svc.version ? svc.version(key) : real.oaService.textVersionOf(_env as never, key)) } };
 });
 
 const { default: worker } = await import("../index");
@@ -49,10 +50,10 @@ async function db(opts: { ack?: boolean } = {}): Promise<D1Database> {
   sql.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, datetime('now', '+1 day'))").run(await sha256Hex(TOKEN), USER);
   return d;
 }
-type Opts = { audit?: string; beta?: string; signedIn?: boolean; ack?: boolean; origin?: string; body?: unknown; raw?: string; path?: string; extraEnv?: Record<string, unknown> };
+type Opts = { db?: D1Database; method?: string; audit?: string; beta?: string; signedIn?: boolean; ack?: boolean; origin?: string; body?: unknown; raw?: string; path?: string; extraEnv?: Record<string, unknown> };
 async function post(o: Opts = {}) {
   const env = {
-    DB: await db({ ack: o.ack }),
+    DB: o.db ?? (await db({ ack: o.ack })),
     SENTRY_DSN: "https://public@o1.ingest.example/1",
     ENABLE_DEV_ROUTES: "1",
     QA_STUB: "1",
@@ -64,7 +65,8 @@ async function post(o: Opts = {}) {
   const headers: Record<string, string> = { "content-type": "application/json", origin: o.origin ?? ORIGIN, "cf-connecting-ip": "203.0.113.9" };
   if (o.signedIn !== false) headers.cookie = `sid=${TOKEN}`;
   const body = o.raw ?? JSON.stringify(o.body ?? { paragraph: P, markers: [M1] });
-  const res = await worker.fetch!(new Request(`${ORIGIN}/api/v1/audit${o.path ?? "/claims"}`, { method: "POST", headers, body }) as never, env as never, ctx);
+  const method = o.method ?? "POST";
+  const res = await worker.fetch!(new Request(`${ORIGIN}/api/v1/audit${o.path ?? "/claims"}`, { method, headers, ...(method === "GET" ? {} : { body }) }) as never, env as never, ctx);
   const text = await res.text();
   return { status: res.status, text, json: (() => { try { return JSON.parse(text) as Record<string, unknown>; } catch { return null; } })() };
 }
@@ -75,7 +77,7 @@ beforeEach(() => {
   logged = [];
   sent = [];
   model.complete = null;
-  svc.verify = svc.paper = svc.judge = svc.direction = null;
+  svc.verify = svc.paper = svc.judge = svc.direction = svc.version = null;
   svc.verifyCalls = [];
   for (const k of ["log", "info", "warn", "error", "debug"] as const) vi.spyOn(console, k).mockImplementation((...a: unknown[]) => void logged.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" ")));
   vi.stubGlobal("fetch", async (input: unknown, init?: { body?: unknown }) => {
@@ -323,5 +325,79 @@ describe("POST /api/v1/audit/combine", () => {
     expect(bad.text).not.toContain(CANARY);
     expect(logged.filter((l) => l.includes(CANARY))).toEqual([]);
     expect(sent.filter((x) => x.includes(CANARY))).toEqual([]);
+  });
+});
+
+describe("GET /api/v1/audit/status", () => {
+  const status = (o: Opts = {}) => post({ audit: "on", path: "/status", method: "GET", ...o });
+  it("does not exist while AUDIT is off or for an account not on the list, and needs a sign-in", async () => {
+    expect((await status({ audit: "off" })).status).toBe(404);
+    expect((await status({ audit: "dark", beta: OTHER })).status).toBe(404);
+    expect((await status({ signedIn: false })).status).toBe(401);
+  });
+  it("tells the page its limits, the judge version and whether the gate is open (without the privacy note read)", async () => {
+    const closed = await status({ ack: false });
+    expect(closed.status).toBe(200);
+    expect(closed.json).toMatchObject({ on: true, cap: 15, daily: 30, judgeVersion: AUDIT_JUDGE_VERSION, gateOpen: false, fullTextAbsentAllowed: false });
+    const open = await status({ extraEnv: GATE_OPEN });
+    expect(open.json?.gateOpen).toBe(true);
+  });
+});
+
+describe("POST /api/v1/audit/paper", () => {
+  const peek = (o: Opts = {}) => post({ audit: "on", path: "/paper", body: { reference: REFERENCE }, ...o });
+  it("does not exist while AUDIT is off, and is closed to the signed-out", async () => {
+    expect((await peek({ audit: "off" })).status).toBe(404);
+    expect((await peek({ signedIn: false })).status).toBe(401);
+  });
+  it("answers the DOI and the version of the text that is read, and only the reference reaches the public sources", async () => {
+    svc.verify = verified;
+    svc.version = async () => "hash-1";
+    const out = await peek();
+    expect([out.status, out.json]).toEqual([200, { doi: "10.1000/x", textVersion: "hash-1" }]);
+    expect(svc.verifyCalls).toEqual([REFERENCE]);
+  });
+  it("answers null for a reference that names no paper, and null while the paper is not read", async () => {
+    svc.verify = async () => ({ result: { status: "not_found", match: null }, cached: false });
+    expect((await peek()).json).toEqual({ doi: null, textVersion: null });
+    svc.verify = verified;
+    svc.version = async () => null;
+    expect((await peek()).json).toEqual({ doi: "10.1000/x", textVersion: null });
+  });
+  it("refuses an empty or over-long reference", async () => {
+    expect((await peek({ body: { reference: "" } })).status).toBe(400);
+    expect((await peek({ body: { reference: "r".repeat(5000) } })).status).toBe(400);
+  });
+});
+
+describe("POST /api/v1/audit/flag", () => {
+  const REPORT = { verdictId: "7f1c2e9a-aaaa-bbbb-cccc-123456789012", doi: "10.1000/x", sentenceIdx: [3, 4], category: "wrong_sentence", verdict: "support", evidence: "full_text", judgeVersion: AUDIT_JUDGE_VERSION };
+  const flag = (o: Opts = {}) => post({ audit: "on", path: "/flag", body: REPORT, ...o });
+  const rows = async (d: D1Database) => ((await d.prepare("SELECT * FROM audit_flags").all()).results ?? []) as Record<string, unknown>[];
+  it("does not exist while AUDIT is off, and is closed to the signed-out", async () => {
+    expect((await flag({ audit: "off" })).status).toBe(404);
+    expect((await flag({ signedIn: false })).status).toBe(401);
+  });
+  it("keeps the verdict and its paper, and no text and no account", async () => {
+    const d = await db();
+    expect((await flag({ db: d })).status).toBe(200);
+    const [row] = await rows(d);
+    expect(row).toMatchObject({ verdict_id: REPORT.verdictId, doi: "10.1000/x", sentence_idx: "[3,4]", category: "wrong_sentence", verdict: "support", evidence: "full_text", claim: null, note: null });
+    expect(Object.keys(row!).sort()).toEqual(["category", "claim", "created_at", "doi", "evidence", "judge_version", "note", "sentence_idx", "verdict", "verdict_id"]);
+    expect(JSON.stringify(row)).not.toContain(USER);
+  });
+  it("keeps the claim and the note only when they are sent, and a second report of a verdict changes it, not adds one", async () => {
+    const d = await db();
+    await flag({ db: d, body: { ...REPORT, text: { claim: "my claim", note: "the paper says the opposite" } } });
+    expect((await rows(d))[0]).toMatchObject({ claim: "my claim", note: "the paper says the opposite" });
+    await flag({ db: d, body: { ...REPORT, category: "other" } });
+    const after = await rows(d);
+    expect(after).toHaveLength(1);
+    expect([after[0]!.category, after[0]!.claim]).toEqual(["other", null]);
+  });
+  it("refuses a report it cannot use", async () => {
+    for (const patch of [{ verdictId: "short" }, { doi: "not a doi" }, { category: "rude" }, { verdict: "great" }, { evidence: "vibes" }, { judgeVersion: "v1" }, { sentenceIdx: [-1] }, { sentenceIdx: "3" }, { text: { claim: 5, note: "" } }, { text: { claim: "x".repeat(2000), note: "" } }]) {
+      expect([(await flag({ body: { ...REPORT, ...patch } })).status, JSON.stringify(patch)]).toEqual([400, JSON.stringify(patch)]);
+    }
   });
 });

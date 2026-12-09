@@ -247,7 +247,7 @@ async function answerFromAbstract(env: OaEnv, s: AskSession, a: { key: string; r
  * passages are marked as read today (they are not evicted while people use them). Reads nothing about the person and writes nothing of the claim.
  */
 export type PaperForCheck =
-  | { state: "ready"; chunks: (StoredChunk & { section?: string })[]; pages: number | null; license: string | null; title: string | null; retracted: boolean }
+  | { state: "ready"; chunks: (StoredChunk & { section?: string })[]; pages: number | null; license: string | null; title: string | null; retracted: boolean; /** which text this is: the content hash of the file it was read from */ textVersion: string }
   | { state: "pending" }
   | { state: "abstract"; abstract: string; title: string | null; retracted: boolean }
   | { state: "none"; retracted: boolean };
@@ -269,11 +269,20 @@ export async function readPaperForCheck(env: OaEnv, a: { userId: string; ref: Oa
     const chunks = await readyChunks(db, a.key);
     await touchRead(db, a.key, Date.now());
     await refreshIfOld(env, a.key);
-    return { state: "ready", chunks, pages: row.pages, license: row.license, title: row.title, retracted };
+    return { state: "ready", chunks, pages: row.pages, license: row.license, title: row.title, retracted, textVersion: row.content_hash ?? "ready" };
   }
   const looked = await abstractFor(env, a.ref, a.deps.fetch.papers);
   const abstract = looked.abstract.slice(0, MAX_OA_ABSTRACT_CHARS);
   return abstract.length >= 40 ? { state: "abstract", abstract, title: row?.title ?? looked.title, retracted } : { state: "none", retracted };
 }
 
-export const oaService = { ask: askOpenAccess, readRef, progressOf, abstractFor, readPaperForCheck };
+/**
+ * Which version of a paper's text is in the shared index right now, without starting anything: the content hash of a ready paper, else null. Used to look a verdict up in the browser's cache before
+ * any model is asked (design 5.2 step 8). Reads the index only; nothing is counted, started or written.
+ */
+export async function textVersionOf(env: Pick<OaEnv, "DB">, key: string): Promise<string | null> {
+  const row = await getPaper(env.DB, key);
+  return row && row.status === "ready" ? (row.content_hash ?? "ready") : null;
+}
+
+export const oaService = { ask: askOpenAccess, readRef, progressOf, abstractFor, readPaperForCheck, textVersionOf };

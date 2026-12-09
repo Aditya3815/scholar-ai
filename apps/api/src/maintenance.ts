@@ -36,6 +36,8 @@ export const MAINTENANCE_JOBS: { name: string; sql: string }[] = [
   // Citation Audit (migration 0037): how many citations an account checked on a day (only today matters; two days kept) and the day's total spend (no account in it; a few weeks for a look at cost).
   { name: "audit_daily", sql: "DELETE FROM audit_daily WHERE day < date('now', '-2 days')" },
   { name: "audit_spend", sql: "DELETE FROM audit_spend WHERE day < date('now', '-35 days')" },
+  // "This verdict is wrong" reports of the Citation Audit (migration 0038): kept for a year to learn from, like feedback.
+  { name: "audit_flags", sql: "DELETE FROM audit_flags WHERE created_at < datetime('now', '-365 days')" },
 ];
 
 /** Every purge is `DELETE FROM <table> WHERE <what is past its date>`; this is the same purge taking at most `?1` rows (through their row number), so one night never holds the database for long. */

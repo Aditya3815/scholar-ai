@@ -14,7 +14,7 @@ const v = (xs: number[]) => new Float32Array(xs);
 const chunk = (idx: number, text: string, e: number[] | null) => ({ idx, page: 1 + Math.floor(idx / 3), text, embedding: e ? v(e) : null });
 const CHUNKS = [chunk(0, "We study training of deep networks.", [1, 0, 0]), chunk(1, "Dropout lowers overfitting in deep networks on every benchmark we tried.", [0, 1, 0]), chunk(2, "Training takes a long time on one machine.", [0, 0, 1])];
 const longText = "x ".repeat(400); // makes the text long enough for its pages
-const READY = (over: Partial<Extract<PaperForCheck, { state: "ready" }>> = {}): PaperForCheck => ({ state: "ready", chunks: CHUNKS.map((c, i) => (i === 2 ? { ...c, text: `${c.text} ${longText}` } : c)), pages: 1, license: "CC-BY-4.0", title: "Dropout", retracted: false, ...over });
+const READY = (over: Partial<Extract<PaperForCheck, { state: "ready" }>> = {}): PaperForCheck => ({ state: "ready", chunks: CHUNKS.map((c, i) => (i === 2 ? { ...c, text: `${c.text} ${longText}` } : c)), pages: 1, license: "CC-BY-4.0", title: "Dropout", retracted: false, textVersion: "h1", ...over });
 const ABSTRACT = (text = "We show that dropout lowers overfitting in deep networks. It is simple to apply."): PaperForCheck => ({ state: "abstract", abstract: text, title: "Dropout", retracted: false });
 
 type Say = { verdict: string; idx?: number[]; confidence?: number; diff?: { paper: string; draft: string } };
@@ -89,6 +89,16 @@ describe("the reference and the paper", () => {
 });
 
 describe("what is read, and what comes back", () => {
+  it("names the paper and the version of its text the verdict is about (the browser's cache key)", async () => {
+    const full = asResult(await setup().run());
+    expect(full.paper).toEqual({ doi: "10.1000/x", textVersion: "h1" });
+    const abs = asResult(await setup({ paper: ABSTRACT() }).run());
+    expect(abs.paper).toEqual({ doi: "10.1000/x", textVersion: "none" });
+    const none = asResult(await setup({ resolve: async () => null }).run());
+    expect(none.paper).toBeNull();
+    const figure = asResult(await setup().run("Dropout lowers overfitting by 47% in deep networks"));
+    expect(figure.paper).toEqual({ doi: "10.1000/x", textVersion: "h1" });
+  });
   it("full text: 'not found' with the numbers of the reading and the licence", async () => {
     const s = setup({ say: { verdict: "nahi_mila" } });
     const r = asResult(await s.run());

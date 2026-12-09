@@ -10,7 +10,7 @@ const CANARY = "SODHSETU-CANARY-combine";
 const CLAIM = `${CANARY} dropout and batch norm together cut error`;
 const TEXTS: Record<string, string> = { "10.1000/a": "Dropout cuts error on all benchmarks.", "10.1000/b": "Batch norm cuts error and speeds training." };
 const REF: Record<string, string> = { A: "10.1000/a", B: "10.1000/b" };
-const ready = (doi: string): PaperForCheck => ({ state: "ready", chunks: [{ idx: 4, page: 1, text: TEXTS[doi]!, embedding: null }, { idx: 5, page: 1, text: "Other text.", embedding: null }], pages: 1, license: null, title: null, retracted: false });
+const ready = (doi: string): PaperForCheck => ({ state: "ready", chunks: [{ idx: 4, page: 1, text: TEXTS[doi]!, embedding: null }, { idx: 5, page: 1, text: "Other text.", embedding: null }], pages: 1, license: null, title: null, retracted: false, textVersion: "h" });
 
 function setup(o: { reply?: unknown | (() => never); paper?: (doi: string) => PaperForCheck; resolve?: (r: string) => { ref: { doi: string }; retracted: boolean } | null } = {}) {
   const t = testD1();

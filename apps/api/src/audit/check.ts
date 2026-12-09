@@ -1,4 +1,4 @@
-import { oaKey, type AuditResult, type CannotCheckReason, type OaRef } from "@scholar/shared";
+import { oaKey, type AuditResult, type CannotCheckReason, type OaRef, type PaperIdent } from "@scholar/shared";
 import type { Embedder, ModelRequest, StreamComplete } from "../platform/llm/port";
 import type { PaperForCheck } from "../oa/service";
 import type { GateState } from "./gate";
@@ -52,6 +52,7 @@ const result = (r: Partial<AuditResult> & Pick<AuditResult, "verdict" | "evidenc
   license: null,
   retracted: false,
   judgeVersion,
+  paper: null,
   ...r,
 });
 const cannot = (reason: CannotCheckReason, o: Partial<AuditResult> & Pick<AuditResult, "evidence" | "trace">, v: string) => result({ verdict: "cannot_check", reason, ...o }, v);
@@ -65,19 +66,21 @@ export async function checkCitation(d: CheckDeps, input: CheckInput): Promise<Au
   // 1. the reference
   const resolved = await d.resolveReference(input.reference);
   const key = resolved ? oaKey(resolved.ref) : null;
-  if (!resolved || !key) return cannot("reference", { evidence: "unresolved", trace: "reference:unresolved" }, version);
+  if (!resolved || !key || !resolved.ref.doi) return cannot("reference", { evidence: "unresolved", trace: "reference:unresolved" }, version);
 
   // 2. the paper, now
   const paper = await d.readPaper(resolved.ref, key);
   if (paper.state === "pending") return { pending: true, retryAfterMs: RETRY_AFTER_MS };
   const retracted = resolved.retracted || paper.retracted;
+  // which paper and which version of its text this verdict is about: the browser's cache is keyed on it
+  const ident: PaperIdent = { doi: resolved.ref.doi, textVersion: paper.state === "ready" ? paper.textVersion : "none" };
   // no full text and no abstract: nothing to read, so the check could not be made (no allowance taken, no model asked)
-  if (paper.state === "none") return cannot("check_failed", { evidence: "unresolved", retracted, trace: "paper:no_text" }, version);
+  if (paper.state === "none") return cannot("check_failed", { evidence: "unresolved", retracted, paper: ident, trace: "paper:no_text" }, version);
 
   // 3. the ceiling, then the allowance
-  if (!(await underCeiling(d.db, d.day, d.ceilingUsd))) return cannot("ceiling", { evidence: paper.state === "ready" ? "full_text" : "abstract", retracted, trace: "ceiling" }, version);
+  if (!(await underCeiling(d.db, d.day, d.ceilingUsd))) return cannot("ceiling", { evidence: paper.state === "ready" ? "full_text" : "abstract", retracted, paper: ident, trace: "ceiling" }, version);
   const evidence = paper.state === "ready" ? ("full_text" as const) : ("abstract" as const);
-  if (!(await reserveCitation(d.db, d.userId, d.day, d.maxPerDay ?? AUDIT_DAILY_MAX))) return cannot("allowance", { evidence, retracted, trace: "allowance" }, version);
+  if (!(await reserveCitation(d.db, d.userId, d.day, d.maxPerDay ?? AUDIT_DAILY_MAX))) return cannot("allowance", { evidence, retracted, paper: ident, trace: "allowance" }, version);
 
   let modelStarted = false;
   let outcome: CheckOutcome = "abstained_before_model";
@@ -95,7 +98,7 @@ export async function checkCitation(d: CheckDeps, input: CheckInput): Promise<Au
 
     // 4a. the figure rule: before any model is asked, so no embedding is spent on a claim that cannot be settled
     if (noRelatedNumber(input.claim, fullText)) {
-      return cannot("figure_table", { evidence, retracted, license: paper.state === "ready" ? paper.license : null, trace: `${evidence}:figure_rule` }, version);
+      return cannot("figure_table", { evidence, retracted, paper: ident, license: paper.state === "ready" ? paper.license : null, trace: `${evidence}:figure_rule` }, version);
     }
 
     // 4b. retrieval: from a whole paper, the union of the meaning ranking and the word ranking; an abstract is one passage and is shown whole
@@ -146,6 +149,7 @@ export async function checkCitation(d: CheckDeps, input: CheckInput): Promise<Au
         scored: got.scored,
         license: paper.state === "ready" ? paper.license : null,
         retracted,
+        paper: ident,
         trace: `${evidence}:n=${got.n}/${got.scored}:sem=${semanticUsed ? 1 : 0}:${verdict}${reason ? `:${reason}` : ""}`,
       },
       version,

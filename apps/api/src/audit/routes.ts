@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { requireUser, type Door } from "../auth/service";
-import { AUDIT_VERDICTS, type AuditVerdict } from "@scholar/shared";
+import { AUDIT_CAP, AUDIT_DAILY, AUDIT_FLAG_CATEGORIES, AUDIT_VERDICTS, cleanDoi, oaKey, type AuditFlagCategory, type AuditPeek, type AuditStatus, type AuditVerdict, type EvidenceKind } from "@scholar/shared";
 import { oaService } from "../oa/service";
 import { allows } from "../ratelimit";
 import { readReference, verifyReferenceService } from "../references/service";
@@ -207,4 +207,85 @@ auditRoutes.post("/combine", async (c) => {
     console.error(JSON.stringify({ level: "error", msg: "audit_combine_failed", error: e instanceof Error ? e.name : "unknown" }));
     return deny(c, 502, "check_failed", "Those citations could not be checked together just now", "Please try again in a moment.");
   }
+});
+
+/** What the page needs before it starts. The audit's routes do not exist while it is off, so a 404 here is how the page learns it is off (and the rail shows no link). */
+auditRoutes.get("/status", async (c) => {
+  const door = await requireUser(c, { signIn: DOOR.signIn });
+  if (door instanceof Response) return door;
+  if (!(await auditOnFor(c.env, door.user.id))) return notFound(c);
+  const status: AuditStatus = {
+    on: true,
+    cap: AUDIT_CAP,
+    daily: AUDIT_DAILY,
+    judgeVersion: AUDIT_JUDGE_VERSION,
+    gateOpen: (await readGate(c.env, AUDIT_JUDGE_VERSION)).open,
+    fullTextAbsentAllowed: (await flag(c.env, "AUDIT_FULL_TEXT_ABSENT")).position === "on",
+  };
+  return c.json(status);
+});
+
+/**
+ * Which paper a reference names, and which version of its text is read: so the page can look a verdict up in its own cache before asking any model (design 5.2 step 8). Reads only: no model, no
+ * paper is started or counted. Only the reference's own words go to the public sources, as in "Check references".
+ */
+auditRoutes.post("/paper", async (c) => {
+  const door = await requireUser(c, DOOR);
+  if (door instanceof Response) return door;
+  if (!(await auditOnFor(c.env, door.user.id))) return notFound(c);
+  const read = await readJson(c, 8 * 1024);
+  if (read.tooLarge) return deny(c, 413, "too_big", "That reference is too long");
+  const ref = readReference((read.value as { reference?: unknown } | null)?.reference);
+  if (!ref.ok) return deny(c, 400, "invalid_request", ref.why === "empty" ? "Send the reference" : "That reference is too long", "Send one reference entry at a time.");
+  try {
+    const resolved = await resolveReference(c.env, ref.text);
+    const key = resolved ? oaKey(resolved.ref) : null;
+    const out: AuditPeek = { doi: resolved?.ref.doi ?? null, textVersion: key ? await oaService.textVersionOf(c.env, key) : null };
+    return c.json(out);
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", msg: "audit_paper_failed", error: e instanceof Error ? e.name : "unknown" }));
+    return deny(c, 502, "check_failed", "That reference could not be looked up just now", "Please try again in a moment.");
+  }
+});
+
+const FLAG_ID = /^[A-Za-z0-9-]{8,64}$/;
+const JUDGE_VERSION = /^aj-[0-9a-f]{16}$/;
+const EVIDENCE: readonly EvidenceKind[] = ["full_text", "abstract", "unresolved"];
+
+/**
+ * "This verdict is wrong". The default report is the verdict and its paper, never the draft; the claim and a note are kept only when the person ticked the box to send them. No account id is kept
+ * with it (the weekly review needs the verdict, not the person), so a second report of the same verdict only changes its category.
+ */
+auditRoutes.post("/flag", async (c) => {
+  const door = await requireUser(c, DOOR);
+  if (door instanceof Response) return door;
+  if (!(await auditOnFor(c.env, door.user.id))) return notFound(c);
+  if (c.env.AUDIT_LIMITER && !(await allows(c.env.AUDIT_LIMITER, `u:${door.user.id}`))) {
+    c.header("Retry-After", "60");
+    return deny(c, 429, "rate_limited", "Too many reports at once", "Please wait a minute and try again.");
+  }
+  const read = await readJson(c, 8 * 1024);
+  if (read.tooLarge) return deny(c, 413, "too_big", "That report is too long");
+  const b = (read.value ?? {}) as Record<string, unknown>;
+  const doi = cleanDoi(b.doi);
+  const idx = b.sentenceIdx;
+  const text = b.text as { claim?: unknown; note?: unknown } | undefined;
+  const textOk = text === undefined || (typeof text.claim === "string" && text.claim.length <= MAX_CLAIM_CHARS && typeof text.note === "string" && text.note.length <= 1000);
+  if (
+    typeof b.verdictId !== "string" || !FLAG_ID.test(b.verdictId) || !doi ||
+    !Array.isArray(idx) || idx.length > MAX_SENTENCES_PER_PART || !idx.every((i) => Number.isInteger(i) && i >= 0 && i <= 100_000) ||
+    !(AUDIT_FLAG_CATEGORIES as readonly string[]).includes(b.category as string) ||
+    !(AUDIT_VERDICTS as readonly string[]).includes(b.verdict as string) ||
+    !EVIDENCE.includes(b.evidence as EvidenceKind) ||
+    typeof b.judgeVersion !== "string" || !JUDGE_VERSION.test(b.judgeVersion) ||
+    !textOk
+  ) {
+    return deny(c, 400, "invalid_request", "That report does not look right", "Please try again.");
+  }
+  await c.env.DB.prepare(
+    "INSERT INTO audit_flags (verdict_id, doi, sentence_idx, category, verdict, evidence, judge_version, claim, note) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT (verdict_id) DO UPDATE SET category = excluded.category, claim = excluded.claim, note = excluded.note",
+  )
+    .bind(b.verdictId, doi, JSON.stringify(idx), b.category as AuditFlagCategory, b.verdict as string, b.evidence as string, b.judgeVersion, text ? (text.claim as string) : null, text ? (text.note as string) : null)
+    .run();
+  return c.json({ ok: true });
 });

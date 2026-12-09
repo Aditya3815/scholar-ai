@@ -1,3 +1,4 @@
+import { AUDIT_DAILY } from "@scholar/shared";
 /**
  * What a person may check in a day, and what a day may cost everybody (design 5.5, plan Task 3.3). Counts only: no text, no citation, no verdict is ever written here.
  *
@@ -7,8 +8,8 @@
  *   underCeiling     whether the day still has room; the checks stop, with the ordinary "limit reached" answer, when it has none
  */
 
-/** Citations one account may check in a day. */
-export const AUDIT_DAILY_MAX = 30;
+/** Citations one account may check in a day (the value is shared with the page: packages/shared/src/audit.ts). */
+export const AUDIT_DAILY_MAX = AUDIT_DAILY;
 /** The day's ceiling for everybody together, in US dollars, when AUDIT_DAILY_USD is not set to a number. */
 export const AUDIT_DAILY_USD_DEFAULT = 5;
 
